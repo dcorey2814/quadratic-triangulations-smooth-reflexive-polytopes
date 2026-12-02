@@ -1,0 +1,36 @@
+{
+ "format": "minimal 1.0",
+ "dimension": 8,
+ "documents": 749892,
+ "shard_size": 10000,
+ "shards": {
+  "structural": 69,
+  "projection": 7,
+  "exceptional": 1
+ },
+ "by_qt_type": {
+  "exceptional": 1,
+  "projection": 61008,
+  "structural": 688883
+ },
+ "by_qt_reason": {
+  "direct certificate": 1,
+  "product": 19529,
+  "product with a segment": 40767,
+  "projection to dimension 1": 1,
+  "projection to dimension 2": 7097,
+  "projection to dimension 3": 53895,
+  "projection to dimension 4": 13,
+  "projection to dimension 5": 2,
+  "simplex fiber": 116337,
+  "type A": 264144,
+  "unit chimney": 248106
+ },
+ "bytes": {
+  "gzipped": 23783454,
+  "uncompressed": 425052418,
+  "full_submission_gzipped": 54981203
+ },
+ "made_from": "the full submission (polydb_submission) by tools/make_minimal.py",
+ "created": "2026-11-30"
+}

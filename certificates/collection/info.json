@@ -1,0 +1,46 @@
+{
+  "section": ["Polytopes", "Lattice"],
+  "collection": "SmoothReflexiveQuadraticTriangulations",
+  "short_description": "For every smooth reflexive polytope of dimension at most nine, a compact certificate that it has a quadratic triangulation (a regular, unimodular, flag triangulation of its lattice points).",
+  "description": "One document per smooth reflexive (smooth Fano) polytope, with the same _id as in Polytopes.Lattice.SmoothReflexive. QT_TYPE says which of three kinds of certificate shows that the polytope has a quadratic triangulation, and QT_REASON says why in a word or short phrase. Only the data that cannot be recomputed cheaply from the facets is stored. Structural (type A, product, product with a segment, unit chimney, simplex fiber): the steps of a construction from smaller smooth reflexive polytopes, each with the one choice it needs (a coordinate, a change of coordinates, coordinate blocks, fiber coordinates, a type-A matrix). Projection: a unimodular change of coordinates (when not the identity), the sequence of coordinate projections (Haase-Paffenholz-Piechnik-Santos, Theorems 2.8 and 2.10), and heights on the lattice points of the smallest projection, in lexicographic order, inducing a quadratic triangulation that refines the pushed-forward subdivision. Exceptional (R, T(3,4), T(3,5)): heights on all lattice points of the polytope, in lexicographic order. The intermediate polytopes, subdivision hyperplanes and lattice points are recomputed from these as described in the accompanying documentation; a version listing them explicitly exists. Coordinates are those of FACETS, the facet presentation of Polytopes.Lattice.SmoothReflexive.",
+  "author": [
+    {"name": "Daniel Corey"},
+    {"name": "Sam Payne"}
+  ],
+  "contributor": [
+    {"name": "Daniel Corey"}
+  ],
+  "maintainer": [
+    {"name": "Daniel Corey"}
+  ],
+  "references": [
+    {
+      "authors": "Daniel Corey and Sam Payne",
+      "title": "Quadratic triangulations of smooth reflexive polytopes through dimension nine",
+      "bib": "preprint, 2026",
+      "links": []
+    },
+    {
+      "authors": "Christian Haase, Andreas Paffenholz, Lindsay C. Piechnik and Francisco Santos",
+      "title": "Existence of unimodular triangulations - positive results",
+      "bib": "Mem. Amer. Math. Soc. 270 (2021), no. 1321",
+      "links": [{"type": "arXiv", "link": "https://arxiv.org/abs/1405.1687"}]
+    },
+    {
+      "authors": "Mikkel Øbro",
+      "title": "An algorithm for the classification of smooth Fano polytopes",
+      "bib": "arXiv:0704.0049",
+      "links": [{"type": "arXiv", "link": "https://arxiv.org/abs/0704.0049"}]
+    }
+  ],
+  "webpage": [
+    {
+      "description": "Code, certificates and their verification",
+      "address": "https://github.com/dcorey2814/quadratic-triangulations-smooth-fano"
+    }
+  ],
+  "fields": ["_id", "DIM", "FACETS", "QT_TYPE", "QT_REASON", "STRUCTURAL", "PROJECTION", "DIRECT"],
+  "polydb_version": "2.1",
+  "creation_date": "2026-11-08",
+  "uri": ""
+}

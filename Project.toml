@@ -1,0 +1,36 @@
+name = "QuadraticTriangulations"
+uuid = "4d45b3b7-0a9d-47b1-928f-1a76c0edb69d"
+authors = ["Daniel Corey", "Sam Payne"]
+version = "0.4.0"
+
+[deps]
+CodecZlib = "944b1d66-785c-5afd-91f1-9de20f533193"
+HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"
+JSON3 = "0f8b85d8-7281-11e9-16c2-39a750bddbf1"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
+Oscar = "f1435218-dba5-11e9-1e4d-f1a5fab5fc13"
+PicoSAT_jll = "e78fa76d-a187-569f-aede-ad11521a2edf"
+Polymake = "d720cf60-89b5-51f5-aff5-213f193123e7"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+
+[weakdeps]
+CryptoMiniSat_jll = "cf02a7a8-8cd0-5932-97be-477f95a4d9ce"
+
+[compat]
+CodecZlib = "0.7"
+CryptoMiniSat_jll = "6.0.0"
+HiGHS = "1.24.1"
+JSON3 = "1"
+MathOptInterface = "1.52.0"
+Oscar = "1.7, 1.8"
+PicoSAT_jll = "965.0.0"
+Polymake = "0.13"
+julia = "1.11"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

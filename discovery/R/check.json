@@ -1,0 +1,42 @@
+{
+ "problem": "F.6D.0803",
+ "problem_sha256": "e131471610729ab04a6f2170a4dde14cf5c46977ddf0913490caf00a62e59aa7",
+ "input": "R.compact.candidate.json.gz",
+ "input_sha256": "9fe457fd6216869debd51d7dfba3a8c774bc38fb65b028a98edc9928b824bd07",
+ "points": 232,
+ "dimension": 5,
+ "degree_two": {
+  "pair_sum_fibers": 3163,
+  "offdiagonal_fibers": 2931,
+  "ties": 0,
+  "square_failures": 0,
+  "min_gap": 3,
+  "max_abs_height": 786,
+  "edges_crossing_a_wall": 0
+ },
+ "degree_three": {
+  "expected_targets": 17500,
+  "lattice_points_of_3P": 17500,
+  "standard_carriers": 17500,
+  "cubes": 232,
+  "pairs": 5862,
+  "triangles": 11406,
+  "duplicate_excess": 0,
+  "missing": 0,
+  "carriers_outside_sumset": 0
+ },
+ "simplices": {
+  "cliques": 4317,
+  "unimodular_volume": 4317,
+  "normalized_volume": 4317,
+  "bad_determinant": 0,
+  "not_strict_lower_facet": 0,
+  "wall_crossing": 0,
+  "all_points_used": true,
+  "minimum_slack": 3
+ },
+ "certificate": "R.qt.json.gz",
+ "certificate_sha256": "4532564dbc0cd4b4fde680dd62fca8efcd62983c558e00999404ece1657877c6",
+ "status": "QUADRATIC_TRIANGULATION_CERTIFICATE: YES",
+ "seconds": 1.12
+}

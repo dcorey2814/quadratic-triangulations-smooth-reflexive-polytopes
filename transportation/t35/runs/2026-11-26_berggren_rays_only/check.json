@@ -1,0 +1,30 @@
+{
+ "problem": "F8D196523",
+ "problem_sha256": "164baa52e3d955f703dce193371e7962e6eb730b49332de8fc401d0aec7fbaab",
+ "input": "/Volumes/LaCie/quadratic+triangulation+github/runs/t35_repro_seed1_esc120/phase002_rays/round24/w000/BEST_SCORE0_0003365.candidate.json.gz",
+ "input_sha256": "5eb52840c17a9637f3e38e38298ad47b4a2fad49a0b01b4417d1af22a1d92d52",
+ "points": 3391,
+ "dimension": 15,
+ "degree_two": {
+  "pair_sum_fibers": 196651,
+  "offdiagonal_fibers": 193260,
+  "ties": 0,
+  "square_failures": 0,
+  "min_gap": 58024722432,
+  "max_abs_height": 632149352715976704,
+  "edges_crossing_a_wall": 0
+ },
+ "degree_three": {
+  "expected_targets": 2883031,
+  "lattice_points_of_3P": null,
+  "standard_carriers": 2883031,
+  "cubes": 3391,
+  "pairs": 386520,
+  "triangles": 2493120,
+  "duplicate_excess": 0,
+  "missing": 0,
+  "carriers_outside_sumset": 0
+ },
+ "status": "QUADRATIC_TRIANGULATION_CERTIFICATE: YES",
+ "seconds": 26.72
+}

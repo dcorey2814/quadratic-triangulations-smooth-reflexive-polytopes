@@ -1,0 +1,27 @@
+{
+ "format": "minimal 1.0",
+ "dimension": 7,
+ "documents": 16,
+ "shard_size": 10000,
+ "shards": {
+  "structural": 1,
+  "projection": 1
+ },
+ "by_qt_type": {
+  "projection": 11,
+  "structural": 5
+ },
+ "by_qt_reason": {
+  "product with a segment": 2,
+  "projection to dimension 3": 10,
+  "projection to dimension 4": 1,
+  "unit chimney": 3
+ },
+ "bytes": {
+  "gzipped": 2509,
+  "uncompressed": 10538,
+  "full_submission_gzipped": 5989
+ },
+ "made_from": "the full submission (polydb_submission) by tools/make_minimal.py",
+ "created": "2026-11-30"
+}

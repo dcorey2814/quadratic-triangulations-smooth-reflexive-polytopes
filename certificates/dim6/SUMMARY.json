@@ -1,0 +1,20 @@
+{
+ "format": "minimal 1.0",
+ "dimension": 6,
+ "documents": 2,
+ "shard_size": 10000,
+ "shards": {
+  "projection": 1,
+  "exceptional": 1
+ },
+ "by_qt_type": {
+  "projection": 1,
+  "exceptional": 1
+ },
+ "by_qt_reason": {
+  "projection to dimension 5": 1,
+  "direct certificate": 1
+ },
+ "made_from": "the full submission (polydb_submission) by tools/make_minimal.py; R (F.6D.0803) replaced by its projection certificate and T(3,5) heights by the 2026-11-22 certificate on 2026-12-01",
+ "created": "2026-11-30"
+}

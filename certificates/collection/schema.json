@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quadratic triangulation of a smooth reflexive polytope (minimal data)",
+  "description": "One document per smooth reflexive polytope; _id is the identifier of the same polytope in Polytopes.Lattice.SmoothReflexive. Only the data that cannot be recomputed cheaply from FACETS is stored, plus DIM, QT_REASON, N_LATTICE_POINTS and NORMALIZED_VOLUME; README.md says how to recompute the rest. Rows (b, a) mean b + a.x >= 0. Coordinates are one-based.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_id", "DIM", "FACETS", "QT_TYPE", "QT_REASON"],
+  "properties": {
+    "_id": {"type": "string", "pattern": "^F\\.[1-9]D\\.[0-9a-z.]+$"},
+    "DIM": {"type": "integer", "minimum": 1, "maximum": 9},
+    "FACETS": {"$ref": "#/definitions/integer_matrix", "description": "facet inequalities (b | a), b + a.x >= 0, in polyDB's presentation"},
+    "QT_TYPE": {"enum": ["structural", "projection", "exceptional"]},
+    "QT_REASON": {
+      "anyOf": [
+        {"enum": ["type A", "product", "product with a segment", "unit chimney", "simplex fiber", "direct certificate"]},
+        {"type": "string", "pattern": "^projection to dimension [1-9]$"}
+      ]
+    },
+    "STRUCTURAL": {
+      "type": "array",
+      "minItems": 1,
+      "description": "the steps of the proof tree in preorder; the number of children of a step is determined by its method",
+      "items": {"$ref": "#/definitions/step"}
+    },
+    "PROJECTION": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["SEQUENCE", "HEIGHTS", "N_LATTICE_POINTS", "NORMALIZED_VOLUME"],
+      "properties": {
+        "MATRIX": {"$ref": "#/definitions/integer_matrix", "description": "unimodular U, y = U x; absent means U = I"},
+        "SEQUENCE": {"$ref": "#/definitions/integer_vector", "description": "coordinates deleted one after another from y, one-based in the current coordinates"},
+        "HEIGHTS": {"$ref": "#/definitions/integer_vector", "description": "one height per lattice point of the smallest projection, in lexicographic order of the points"},
+        "N_LATTICE_POINTS": {"type": "integer", "minimum": 1},
+        "NORMALIZED_VOLUME": {"type": "integer", "minimum": 1}
+      }
+    },
+    "DIRECT": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["NAME", "HEIGHTS", "N_LATTICE_POINTS", "NORMALIZED_VOLUME"],
+      "properties": {
+        "NAME": {"type": ["string", "null"]},
+        "HEIGHTS": {"$ref": "#/definitions/integer_vector", "description": "one height per lattice point of the polytope, in lexicographic order of the points"},
+        "N_LATTICE_POINTS": {"type": "integer", "minimum": 1},
+        "NORMALIZED_VOLUME": {"type": "integer", "minimum": 1}
+      }
+    },
+    "_polyDB": {"type": "object"},
+    "_attrs": {"type": "object"},
+    "_ns": {"type": "object"},
+    "_type": {"type": "string"}
+  },
+  "allOf": [
+    {"if": {"properties": {"QT_TYPE": {"const": "structural"}}},
+     "then": {"required": ["STRUCTURAL"], "not": {"anyOf": [{"required": ["PROJECTION"]}, {"required": ["DIRECT"]}]}}},
+    {"if": {"properties": {"QT_TYPE": {"const": "projection"}}},
+     "then": {"required": ["PROJECTION"], "not": {"anyOf": [{"required": ["STRUCTURAL"]}, {"required": ["DIRECT"]}]},
+              "properties": {"QT_REASON": {"pattern": "^projection to dimension [1-9]$"}}}},
+    {"if": {"properties": {"QT_TYPE": {"const": "exceptional"}}},
+     "then": {"required": ["DIRECT"], "not": {"anyOf": [{"required": ["STRUCTURAL"]}, {"required": ["PROJECTION"]}]},
+              "properties": {"QT_REASON": {"const": "direct certificate"}}}}
+  ],
+  "definitions": {
+    "integer_matrix": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+    "integer_vector": {"type": "array", "items": {"type": "integer"}},
+    "step": {
+      "type": "object",
+      "required": ["METHOD"],
+      "oneOf": [
+        {"properties": {"METHOD": {"const": "type_a"}, "MAP": {"$ref": "#/definitions/integer_matrix"}},
+         "required": ["MAP"], "additionalProperties": false},
+        {"properties": {"METHOD": {"const": "unit_chimney"}, "COORDINATE": {"type": "integer", "minimum": 1}},
+         "required": ["COORDINATE"], "additionalProperties": false},
+        {"properties": {"METHOD": {"enum": ["unit_chimney_direction", "interval_product"]}, "MATRIX": {"$ref": "#/definitions/integer_matrix"}},
+         "required": ["MATRIX"], "additionalProperties": false},
+        {"properties": {"METHOD": {"const": "cartesian_product"},
+                        "COORDINATE_BLOCKS": {"type": "array", "minItems": 2, "items": {"$ref": "#/definitions/integer_vector"}}},
+         "required": ["COORDINATE_BLOCKS"], "additionalProperties": false},
+        {"properties": {"METHOD": {"const": "simplex_fiber"}, "FIBER_COORDINATES": {"$ref": "#/definitions/integer_vector"}},
+         "required": ["FIBER_COORDINATES"], "additionalProperties": false},
+        {"properties": {"METHOD": {"enum": ["known_smooth_reflexive_base", "quadratic_polygon", "integral_interval"]}},
+         "additionalProperties": false}
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+.DS_Store
+._*
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# output of runs and verifications
+runs/
+!transportation/t35/runs/
+out/
+verification/
+results/
+
+# built on each machine (cc ... -o src/height_search/libqtn.so src/height_search/qtncore.c)
+*.so
+*.dylib
+/Manifest.toml
+/Manifest-v*.toml
+
+# the Python environment of transportation/t35/setup_python.sh
+.venv-t35/
+
+# the browsable site: kept locally, not in the repository
+site/
+_site/

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code or these certificates, please cite the paper and this repository."
+title: "Quadratic triangulations of smooth reflexive polytopes: code and certificates"
+type: software
+authors:
+  - family-names: Corey
+    given-names: Daniel
+  - family-names: Payne
+    given-names: Sam
+version: 0.4.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/dcorey2814/quadratic-triangulations-smooth-reflexive-polytopes"
+preferred-citation:
+  type: article
+  title: "Quadratic triangulations of smooth reflexive polytopes"
+  authors:
+    - family-names: Corey
+      given-names: Daniel
+    - family-names: Payne
+      given-names: Sam
+  year: 2026
