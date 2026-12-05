@@ -50,7 +50,7 @@ face): the flag-defect counts of the recorded triangulations (283 … 8,473) are
 | `problem.py` | problem files; region functionals `F<i>` (facet i), `C<i>` (coordinate i), `W<i>` (wall i); region specs `LABEL:LO-HI` joined by `+`; automatic candidate regions (facet, chimney top, wall slice) |
 | `search.py` | one search worker (penalty-guided exact local search; region-first phases A/B; `--auto-regions`; deterministic `--clock iters`; pool; `--allow-missing W` repair mode for regular anchors with missing targets) |
 | `run_node.py` | whole-node supervisor: W workers, shared pool, progress table, export; `--attach POOL` joins another run's shared pool (e.g. from a second node), `--stop-glob` stops on a file (the case's certificate); the **re-centring lane** (`--recentre-every`, needs `qtflag` on PYTHONPATH): the pool's lowest states are moved to the Chebyshev centre of their height cone by the exact LP and written back as `RECENTRED…` states, which stalled workers take as a new position (`--stall-recentre`) |
-| `make_anchor.py` | starting states without any triangulation: a random positive definite quadratic, folded along the walls, plus random noise (missing = 0, no ties, squares win); `--count`, `--pick` (best of k draws).  For a flow polytope a far better start is a framing triangulation realised by `qtflag realize` (`transportation/t35/framing.py`: excess ~10⁴ instead of ~2·10⁵) |
+| `make_anchor.py` | starting states without any triangulation: a random positive definite quadratic, folded along the walls, plus random noise (missing = 0, no ties, squares win); `--count`, `--pick` (best of k draws).  For a flow polytope a far better start is a framing triangulation realised by `search_on_pairs realize` (Berggren's graph, `transportation/berggren.py`: excess ~10⁴ instead of ~2·10⁵) |
 | `tools.py` | `report` (score + defects per region), `regions`, `freeze`, `distance` |
 | `check.py` | **independent from-scratch check** (NumPy only): winners, squares, walls, exact-once cubic cover, \|3P\| from the facets; `--certificate` writes the simplices in the `regular_unimodular_hpps_v1` schema |
 | `compact.py` | small integer heights for a state (LP: min max\|h\|, gap ≥ 2) |
@@ -74,13 +74,17 @@ targets are never coverable and the search refuses the anchor with a non-zero mi
 
 ```bash
 P=proofs/F.9D.f16.0836174
-python3 tools.py report $P.terminal.json $P.rut_certificate.json.gz            # score 283, defects per region
+python3 tools.py report $P.terminal.json $P.rut_certificate.json.gz
 python3 search.py --problem $P.terminal.json --anchor $P.rut_certificate.json.gz --output run \
         --seconds 1800 --then-repair --auto-regions --stall-region 120 --formal-every 0
 python3 check.py --problem $P.terminal.json --input run/BEST_SCORE0_*.candidate.json.gz \
-        --certificate F.9D.f16.0836174.rut_certificate.json.gz                # from-scratch check + simplices
+        --certificate F.9D.f16.0836174.rut_certificate.json.gz
 python3 compact.py --problem $P.terminal.json --input run/BEST_SCORE0_*.candidate.json.gz --output small.candidate.json.gz
 ```
+`tools.py report` prints the cubic excess of the start (283 here) and the regions its defects lie in; `check.py
+--certificate` checks the result from scratch and writes the simplices. The files of `proofs/` belong to the runs of
+2026 and are not in this repository: any problem file with a starting height takes their place (for instance
+`discovery/R/README.md`).
 `--then-repair --auto-regions` is the region-first iteration: the full objective until it stalls `--stall-region`
 seconds, then the region (facet, chimney top or wall slice) holding the most defects is solved in isolation (masked
 objective, moves on its points only), then repair with the full objective and the solved regions' defects weighted
@@ -163,12 +167,13 @@ repair) is how F.8D.151696 and F.8D.196522 were re-recorded.
 
 ```bash
 cc -O3 -march=native -std=gnu11 -fPIC -shared -o libqtn.so qtncore.c
-pip install numpy scipy highspy python-sat          # the LP and the SAT repair need the last two
+pip install numpy scipy highspy python-sat
 python3 height_search.py --problem P.json --anchor START.json --output run --seconds 300 \
-        --then-repair --auto-regions --stall-region 120 --formal-every 0          # as version 1's typical run
-python3 height_search.py ... --moves lower                                             # the paper's rule only
-python3 height_search.py ... --no-escalation                                           # rays only (version 1's worker)
+        --then-repair --auto-regions --stall-region 120 --formal-every 0
 ```
+
+The LP and the SAT repair need highspy and python-sat. These options are those of version 1's typical run; adding
+`--moves lower` gives the paper's rule only, and `--no-escalation` the rays only (version 1's worker).
 
 `START.json` is any candidate file with integer heights (`regular_height_vector` or `heights`) whose
 minimum height graph is 2-consistent and crosses no imposed hyperplane: `make_anchor.py` writes

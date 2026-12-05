@@ -1,0 +1,38 @@
+# The searches that found the 32 certificates with a last polytope of dimension 5 or 6 (2026-09-27 to 2026-10-01)
+#
+# These 32 certificates were not run again in 2026-12.  The table records the searches of 2026 that found the heights they hold; the numbers were put together from the records of those searches, which are not in this repository, and every row was checked against the document in `certificates/dim9` (the projections replayed: dimension, hyperplanes, lattice points and normalized volume of the last polytope).  The searches are height searches (Section 3.4; docs/DISCOVERY.md, section 4), nearly all from a regular unimodular triangulation of the last polytope that is not flag; its cubic excess is the excess at the start.
+#
+# *By the first runs* (15 polytopes): one process on one core, from the regular unimodular triangulation recorded with the projections; moves and seconds are those of the whole search.  *On a cluster node* with an excess after the first runs (9 polytopes): the first runs, 30 minutes on one core, stopped at that excess, and the search was finished by runs side by side on one node of a cluster, from those heights; the moves and times of the runs on the cluster were not kept.  *On a cluster node* without it (7 polytopes): the first runs were made on a larger last polytope, from other projections, and did not finish (remark); the last polytope of the certificate comes from the projections of the pipeline, and the search on the cluster started from regular unimodular triangulations of it found among the lower hulls of random heights, the lowest cubic excess among them being the excess at the start.  *No search* (1 polytope): the last polytope is T(3,4).
+polytope	dimension of the last polytope	lattice points	hyperplanes	simplices	cubic excess at the start	after the first runs	moves	seconds	finished	remark
+F.9D.f15.0012992	5	764	2	21005	1164	0	12026	223	2026-09-27, by the first runs	
+F.9D.f15.0013205	5	752	3	22069	590	0	4464	78	2026-09-27, by the first runs	
+F.9D.f15.0193188	6	603	0	38311	1517	0	142678	2783	2026-09-27, by the first runs	two runs: 103,806 moves to excess 2, then 38,872 moves
+F.9D.f15.0193795	5	740	3	20683	1112	0	2453	55	2026-09-27, by the first runs	
+F.9D.f15.0193799	5	708	3	19849	1119	0	34033	580	2026-09-27, by the first runs	
+F.9D.f15.0195508	5	868	4	25173	2009	0	28158	591	2026-09-27, by the first runs	
+F.9D.f15.0299511	5	611	0	14230	637	0	17604	247	2026-09-27, by the first runs	two runs: 1,248 moves to excess 46, then 16,356 moves
+F.9D.f15.0459983	5	1051	1	28885	1385	0	11834	712	2026-09-27, by the first runs	
+F.9D.f15.0504326	5	591	2	15269	802	0	1898	35	2026-09-27, by the first runs	
+F.9D.f15.0504330	5	611	3	15509	1008	0	26857	357	2026-09-27, by the first runs	
+F.9D.f15.0585360	5	985	2	28378	812	0	2723	196	2026-09-27, by the first runs	
+F.9D.f15.0591641	5	634	1	15489	616				by 2026-09-28, on a cluster node	start: one regular unimodular triangulation found for this polytope; first runs on another last polytope (dimension 6, 2,175 lattice points, no hyperplane): excess 8,473 to 786 in 1,800 s
+F.9D.f15.0735570	5	533	2	13650	1116	0	8666	102	2026-09-27, by the first runs	
+F.9D.f15.1700634	6	1156	0	93237	984	14			2026-09-27, on a cluster node	first runs: 1,800 s
+F.9D.f15.1701943	6	1230	0	108477	5461	130			2026-09-27, on a cluster node	first runs: 1,800 s
+F.9D.f16.0094268	6	1382	3	119345	4517	500			2026-10-01, on a cluster node	first runs: 1,800 s; about four node-days; finished from a random quadratic height (cubic excess 8,906 at its start), not from the recorded triangulation
+F.9D.f16.0094855	6	748	3	53493	2708	46			2026-09-27, on a cluster node	first runs: 1,800 s
+F.9D.f16.0094856	6	1122	3	94606	4280	320			2026-10-01, on a cluster node	first runs: 1,800 s; about four node-days; finished from a random quadratic height (cubic excess 4,352 at its start), not from the recorded triangulation
+F.9D.f16.0437088	5	381	2	8270	416	0	458	6	2026-09-27, by the first runs	
+F.9D.f16.0492393	5	877	5	25224	990				by 2026-09-28, on a cluster node	start: one regular unimodular triangulation found for this polytope; first runs on another last polytope (dimension 6, 1,599 lattice points, no hyperplane): excess 7,932 to 1,633 in 1,800 s
+F.9D.f16.0603630	5	611	1	14357	527	0	395	13	2026-09-27, by the first runs	
+F.9D.f16.0621333	5	634	1	15489	383				by 2026-09-28, on a cluster node	start: one regular unimodular triangulation found for this polytope; first runs on another last polytope (dimension 6, 2,175 lattice points, 1 hyperplane): excess 8,473 to 809 in 1,800 s
+F.9D.f16.0624417	6	610	1	38375	2005	65			2026-09-27, on a cluster node	first runs: 1,800 s
+F.9D.f16.0624421	6	603	1	38311	1333	74			2026-09-27, on a cluster node	first runs: 1,841 s
+F.9D.f16.0624780	6	610	1	38375	2005	41			2026-09-27, on a cluster node	first runs: 1,800 s
+F.9D.f16.0836174	5	312	1	5432	283	0	265	3	2026-09-27, by the first runs	
+F.9D.f16.1103014	6	610	1	38375	2005	31			2026-09-27, on a cluster node	first runs: 1,848 s
+F.9D.f17.0205828	5	298	5	5226	227				2026-09-27, on a cluster node	start: the best of 3 regular unimodular triangulations found for this polytope; first runs on another last polytope (dimension 6, 943 lattice points, 1 hyperplane): excess 2,622 to 40 in 1,800 s
+F.9D.f17.0297340	5	634	6	15489	508				2026-09-27, on a cluster node	start: one regular unimodular triangulation found for this polytope; first runs on another last polytope (dimension 6, 2,175 lattice points, 1 hyperplane): excess 8,473 to 807 in 1,800 s
+F.9D.f17.0297474	5	298	5	5226	167				2026-09-27, on a cluster node	start: the best of 4 regular unimodular triangulations found for this polytope; first runs on another last polytope (dimension 6, 943 lattice points, 1 hyperplane): excess 2,622 to 44 in 1,800 s
+F.9D.f18.0064414	5	298	1	5226	123				2026-09-27, on a cluster node	start: the best of 4 regular unimodular triangulations found for this polytope; first runs on another last polytope (dimension 6, 943 lattice points, 1 hyperplane): excess 2,622 to 44 in 1,800 s
+F.9D.f18.0141900	6	415	0	25020					no search	the last polytope is T(3,4), and the certificate holds its triangulation

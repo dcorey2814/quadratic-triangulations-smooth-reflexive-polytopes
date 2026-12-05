@@ -1,20 +1,38 @@
 {
  "format": "minimal 1.0",
  "dimension": 6,
- "documents": 2,
+ "documents": 7622,
  "shard_size": 10000,
  "shards": {
+  "structural": 1,
   "projection": 1,
   "exceptional": 1
  },
  "by_qt_type": {
-  "projection": 1,
-  "exceptional": 1
+  "exceptional": 1,
+  "projection": 615,
+  "structural": 7006
  },
  "by_qt_reason": {
+  "direct certificate": 1,
+  "product": 133,
+  "product with a segment": 315,
+  "projection to dimension 2": 73,
+  "projection to dimension 3": 541,
   "projection to dimension 5": 1,
-  "direct certificate": 1
+  "simplex fiber": 593,
+  "type A": 4054,
+  "unit chimney": 1911
  },
- "made_from": "the full submission (polydb_submission) by tools/make_minimal.py; R (F.6D.0803) replaced by its projection certificate and T(3,5) heights by the 2026-11-22 certificate on 2026-12-01",
- "created": "2026-11-30"
+ "bytes": {
+  "gzipped": 198429,
+  "uncompressed": 3276133
+ },
+ "source": "the smooth reflexive polytopes of dimension 6 of polyDB (Polytopes.Lattice.SmoothReflexive), which are Paffenholz's lists (https://polymake.org/polytopes/paffenholz/www/fano.html)",
+ "made_from": "a run of discovery/discover.jl on the whole dimension by discovery/collect.py; the documents of the 2 polytopes of BEYOND_HPPS.tsv are older than the run and were kept",
+ "beyond_hpps": [
+  "F.6D.0803",
+  "F.6D.2616"
+ ],
+ "created": "2026-12-04"
 }

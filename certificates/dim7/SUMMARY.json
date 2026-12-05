@@ -1,27 +1,49 @@
 {
  "format": "minimal 1.0",
  "dimension": 7,
- "documents": 16,
+ "documents": 72256,
  "shard_size": 10000,
  "shards": {
-  "structural": 1,
+  "structural": 7,
   "projection": 1
  },
  "by_qt_type": {
-  "projection": 11,
-  "structural": 5
+  "projection": 6093,
+  "structural": 66163
  },
  "by_qt_reason": {
-  "product with a segment": 2,
-  "projection to dimension 3": 10,
+  "product": 1621,
+  "product with a segment": 3568,
+  "projection to dimension 2": 756,
+  "projection to dimension 3": 5336,
   "projection to dimension 4": 1,
-  "unit chimney": 3
+  "simplex fiber": 8809,
+  "type A": 31489,
+  "unit chimney": 20676
  },
  "bytes": {
-  "gzipped": 2509,
-  "uncompressed": 10538,
-  "full_submission_gzipped": 5989
+  "gzipped": 2067475,
+  "uncompressed": 36080376
  },
- "made_from": "the full submission (polydb_submission) by tools/make_minimal.py",
- "created": "2026-11-30"
+ "source": "the smooth reflexive polytopes of dimension 7 of polyDB (Polytopes.Lattice.SmoothReflexive), which are Paffenholz's lists (https://polymake.org/polytopes/paffenholz/www/fano.html)",
+ "made_from": "a run of discovery/discover.jl on the whole dimension by discovery/collect.py; the documents of the 16 polytopes of BEYOND_HPPS.tsv are older than the run and were kept",
+ "beyond_hpps": [
+  "F.7D.004065",
+  "F.7D.005078",
+  "F.7D.005079",
+  "F.7D.009004",
+  "F.7D.010348",
+  "F.7D.010351",
+  "F.7D.010869",
+  "F.7D.010986",
+  "F.7D.011756",
+  "F.7D.019743",
+  "F.7D.026245",
+  "F.7D.026254",
+  "F.7D.026312",
+  "F.7D.026669",
+  "F.7D.032084",
+  "F.7D.032088"
+ ],
+ "created": "2026-12-05"
 }

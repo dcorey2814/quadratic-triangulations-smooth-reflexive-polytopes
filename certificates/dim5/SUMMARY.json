@@ -1,0 +1,29 @@
+{
+ "format": "minimal 1.0",
+ "dimension": 5,
+ "documents": 866,
+ "shard_size": 10000,
+ "shards": {
+  "structural": 1,
+  "projection": 1
+ },
+ "by_qt_type": {
+  "projection": 55,
+  "structural": 811
+ },
+ "by_qt_reason": {
+  "product": 8,
+  "product with a segment": 29,
+  "projection to dimension 3": 55,
+  "simplex fiber": 20,
+  "type A": 551,
+  "unit chimney": 203
+ },
+ "bytes": {
+  "gzipped": 19070,
+  "uncompressed": 310964
+ },
+ "source": "the smooth reflexive polytopes of dimension 5 of polyDB (Polytopes.Lattice.SmoothReflexive), which are Paffenholz's lists (https://polymake.org/polytopes/paffenholz/www/fano.html)",
+ "made_from": "a run of discovery/discover.jl on the whole dimension by discovery/collect.py",
+ "created": "2026-12-04"
+}

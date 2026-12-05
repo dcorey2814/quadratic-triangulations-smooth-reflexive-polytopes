@@ -13,15 +13,18 @@
 ## How it was made
 
 ```bash
-python3 discovery/R/r_projection.py                       # directions.json, the problem file
+python3 discovery/R/r_projection.py
 P=discovery/R/F.6D.0803.projection.problem.json
 python3 src/height_search/default_start.py $P --out start.json
 python3 src/height_search/height_search.py --problem $P --anchor start.json --output run \
     --seed 1 --then-repair --auto-regions --stall-region 120 --formal-every 0
 python3 src/height_search/compact.py --problem $P --input run/BEST_SCORE0_*.candidate.json.gz --output small.candidate.json.gz
 python3 src/height_search/check.py --problem $P --input small.candidate.json.gz --output check.json --certificate qt.json.gz
-PYTHONPATH=src/search_on_pairs python3 -m search_on_pairs certify $P small.candidate.json.gz     # the same checks, independently
+PYTHONPATH=src/search_on_pairs python3 -m search_on_pairs certify $P small.candidate.json.gz
 ```
+
+The first line writes `directions.json` and the problem file; the last repeats the checks of `check.py` with
+another program.
 
 ## The numbers
 
@@ -35,6 +38,10 @@ PYTHONPATH=src/search_on_pairs python3 -m search_on_pairs certify $P small.candi
 * Algorithm 3.8 with k = 12 (`--escape`, the default) and the options above. Seed 1: excess 0 after 223 moves (73 lowered the excess, 149 kept it, 1 raised it), 9,013 rays, 0.4 s;
   no recentering and no SAT search was needed.
 * Seeds 1–40: all reach excess 0, in 96 to 984 moves (median 236), each in at most 2.4 s.
+* `start.json.gz` is the starting height of the recorded runs, and from it (`--anchor discovery/R/start.json.gz`)
+  the numbers above repeat exactly: seeds 1, 2 and 3 take 223, 123 and 337 moves again. `default_start.py` as it
+  is now gives the same minimum height graph, of cubic excess 106, with heights that differ from the recorded
+  ones by a few units; from that start seed 1 takes 265 moves.
 * The quadratic triangulation of the image: 4,317 unimodular 5-simplices.
 
 ## The certificate

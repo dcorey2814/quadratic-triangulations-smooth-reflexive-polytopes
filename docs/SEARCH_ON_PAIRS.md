@@ -30,11 +30,14 @@ T(3,5) with several workers.
 ```bash
 pip install numpy scipy highspy python-sat
 export PYTHONPATH=src/search_on_pairs
-python3 -m search_on_pairs pairs     PROBLEM.json START.json --out DIR --seconds 600   # Algorithm 3.11
-python3 -m search_on_pairs nearby    PROBLEM.json F.json START.json --out F2.json      # Algorithm 3.9
-python3 -m search_on_pairs auxiliary PROBLEM.json START.json --out F.json              # a first auxiliary graph
-python3 -m search_on_pairs certify   PROBLEM.json CANDIDATE.json --out CERT.json.gz    # Proposition 3.6
+python3 -m search_on_pairs pairs     PROBLEM.json START.json --out DIR --seconds 600
+python3 -m search_on_pairs nearby    PROBLEM.json F.json START.json --out F2.json
+python3 -m search_on_pairs auxiliary PROBLEM.json START.json --out F.json
+python3 -m search_on_pairs certify   PROBLEM.json CANDIDATE.json --out CERT.json.gz
 ```
+
+`pairs` is Algorithm 3.11, `nearby` Algorithm 3.9, `auxiliary` computes a first auxiliary graph, and `certify`
+checks Proposition 3.6.
 
 `PROBLEM.json` is a problem file of `src/height_search` (points, facets, hyperplanes `walls`, and preferably
 `normalized_volume`); `START.json` holds integer heights below 2^61 (`regular_height_vector`), for example the

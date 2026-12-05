@@ -5,25 +5,28 @@ The certificates in `certificates/` were found by one pipeline, `QuadraticTriang
 succeeds: the structural constructions of Section 2.1, projection with a terminal triangulation (Section 2.2), a
 second terminal strategy on the lowest states, and, for the hardest cases, problem files for the height search of
 Section 3.4 (`src/height_search`). T(3,4) and T(3,5) are not searched by the pipeline (`transportation/`).
-Sections 1–5 describe how the cases were found; §6 and §7 how to rerun the discovery; §8 what the certificates
-hold now.
+Sections 1–5 describe how the cases were found; §6 and §7 how to rerun the discovery, on one polytope and on whole
+dimensions, with the run of dimensions 1 to 7 of 2026-12-04; §8 what the certificates hold now.
 
 ## 0. Rerunning the discovery
 
 | what | command | needs |
 |---|---|---|
-| the terminal searches of every projection certificate, from the projections it records | `python3 discovery/rerun_terminals.py --dims 8 9 --out runs/terminals --jobs 16` | Python, NumPy, SciPy; `libqtn.so` |
+| the terminal searches of every projection certificate (dimensions 4 to 9), from the projections it records | `python3 discovery/rerun_terminals.py --out runs/terminals --jobs 16`; one dimension: `--dims 7` | Python, NumPy, SciPy; `libqtn.so` |
 | R by projection (Section 4.2) | `python3 discovery/R/r_projection.py`, then `discovery/R/README.md` | as above |
 | the whole pipeline for given polytopes, from their facets | `python3 discovery/facets.py ID ... --out runs/facets`, then `julia --project=. discovery/discover.jl --facets runs/facets/ID.json --output runs/out` | Julia ≥ 1.11, OSCAR |
-| a whole dimension | `julia --project=. discovery/discover.jl --dimension 9 --output runs/dim9 --shard k/n` | Julia, OSCAR, polyDB access |
+| whole dimensions, 1 to 9 (§7) | `sh discovery/discover_dimensions.sh RUN JOBS DIM ...`, then `python3 discovery/collect.py --run RUN --dims DIM ...` | Julia, OSCAR, polyDB access; Python |
 | T(3,4), T(3,5) | `transportation/README.md` | Python |
 
 `rerun_terminals.py` replays the projections recorded in each certificate exactly, then runs the default starting
 height of Lemma 3.7, the height search (Algorithm 3.8) from it, and the height search from random heights of the
 form (3.4), in this order, and checks every result by Proposition 3.6. The heights it finds need not be the
-recorded ones. Tested on 2026-12-01 on all projection certificates of dimension 7 and random samples of
-dimensions 8 and 9: every case settled, most by the default starting height and the rest by the height search
-in a few moves (F.7D.010348: 7 moves, as in the paper).
+recorded ones. Run on 2026-12-04 on every projection certificate of dimensions 4 to 7 (6,765 cases; §7), on the
+818 certificates of dimension 8 that hold a height search and on the 18,490 of dimension 9 that hold one with a
+last polytope of dimension at most 4 (the results of these runs are in `discovery/runs/dim<d>/`), and on 2026-12-01
+on random samples of all projection certificates of dimensions 8 and 9: every case settled, by the default
+starting height or by the height search from it, which nearly always takes a few moves (F.7D.010348: 7 moves, as
+in the paper; the two certificates of dimension 8 with a last polytope of dimension 5: 8,490 and 15,597 moves).
 
 ## 1. Stage 1 — structural constructions (paper §"Structural constructions")
 
@@ -112,6 +115,8 @@ the projection certificate and replays it.  Run time per case: minutes to a day 
 the two largest terminals (`F.9D.f16.0094856`, `F.9D.f16.0094268`) took four node-days each.
 The 36 searched dimension-9 certificates were found by the rays of `src/height_search/search.py` alone (no LP
 re-centring, no SAT repair); `F.9D.f18.0141900` projects to T(3,4) and transfers its triangulation.
+`discovery/runs/dim9/original_searches.tsv` lists the 32 with a last polytope of dimension 5 or 6: the last
+polytope, the cubic excess at the start, and the moves and times that were recorded.
 
 In dimension 8 the hard cases are eleven: two projected to dimension 5 (`F.8D.151696`, `F.8D.196522`) and
 nine of projected dimension 4 that the battery settled only after a long carrier SAT search.  All eleven
@@ -140,15 +145,29 @@ no influence on soundness (its output is a height vector that the package checks
 
 ## 6. Reproducing a case
 
+The terminal search alone, from the projections recorded in the certificate (Python; §0 for what it needs):
+
 ```sh
-# the terminal search, from the projections recorded in the certificate (Python)
 python3 discovery/rerun_terminals.py --ids F.9D.f13.0000221 --out runs/terminals
-# from scratch with the paper's caps (stages 1–3; Julia)
+```
+
+From scratch with the paper's caps (stages 1–3; Julia). The first line writes the facets of the polytope from its
+certificate, so no connection to polyDB is needed; `--polydb F.9D.f13.0000221` in place of `--facets FILE` takes
+them from polyDB:
+
+```sh
 python3 discovery/facets.py F.9D.f13.0000221 --out runs/facets
 julia --project=. discovery/discover.jl --facets runs/facets/F.9D.f13.0000221.json --output runs/out
-# a hard case: stages 1–3, then height-search problem files for the lowest states (stage 4)
+```
+
+A hard case: stages 1–3, then height-search problem files for the lowest states (stage 4), a height search on one
+of them (`START` stands for a file with a starting height, for example from `src/height_search/default_start.py`),
+and the certificate from its result:
+
+```sh
+python3 discovery/facets.py F.9D.f16.0094268 --out runs/facets
 julia --project=. discovery/discover.jl --facets runs/facets/F.9D.f16.0094268.json --hard-dir runs/hard
-python3 src/height_search/search.py --problem runs/hard/F.9D.f16.0094268.state1.qtn_problem.json --anchor ... \
+python3 src/height_search/search.py --problem runs/hard/F.9D.f16.0094268.state1.qtn_problem.json --anchor START \
     --output run --seconds 3600 --then-repair --auto-regions
 julia --project=. discovery/discover.jl --finish runs/hard/F.9D.f16.0094268.state1.qtn_problem.json \
     run/BEST_SCORE0_*.candidate.json.gz --output runs/out
@@ -159,16 +178,127 @@ A rerun is not bit-identical: the searches are randomized or timing-dependent, s
 
 ## 7. Whole dimensions
 
+### On one machine
+
 ```sh
-julia --project=. discovery/discover.jl --dimension 7 --output runs/dim7 --ledger
-julia --project=. discovery/discover.jl --dimension 9 --output runs/dim9 --shard k/192 --ledger
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+RUN=runs/dims1-7
+sh discovery/discover_dimensions.sh $RUN 6 1 2 3 4 5 6 7
+python3 discovery/collect.py --run $RUN --dims 1 2 3 4 5 6 7 --out $RUN/certificates --records $RUN/records
+python3 certificates/verify.py --root $RUN/certificates --out $RUN/verification --dims 1 2 3 4 5 6 7
+python3 discovery/rerun_terminals.py --certificates $RUN/certificates --dims 4 5 6 7 --out $RUN/terminals
+python3 discovery/run_summary.py --dims 1 2 3 4 5 6 7 --records $RUN/records --run $RUN --terminals $RUN/terminals
 ```
 
-Dimensions ≤ 7 and 9 stream polyDB (`Polytopes.Lattice.SmoothReflexive`); for dimension 8, write the facet files
-from the certificates (`discovery/facets.py --dims 8`) or stream Paffenholz's `smooth_fano_8d.gz`
-(`--archive FILE`). The runs are resumable journals; `--shard k/n` splits a dimension into n independent jobs for
-any scheduler. Expected cost: dimension 7 minutes, dimension 8 about 330 core-hours, dimension 9 about 60,000
-core-hours plus the 37 hard cases.
+The first line installs OSCAR and the other packages, once; the third runs the pipeline with 6 processes side by
+side. RUN is the folder of the run. It belongs under `runs/`, which is not in git: dimensions 1 to 7 take about
+420 MB, nearly all of it the certificates of the Julia package, one file per polytope, with the journals and logs.
+What a run leaves for git is what `collect.py` and `run_summary.py` make of it, the documents (`certificates/dim<d>/`,
+3 MB for dimensions 1 to 7) and the records (`discovery/runs/dim<d>/`, 0.5 MB); after that the folder of the run
+is not needed.
+
+`discover_dimensions.sh RUN JOBS DIM ...` runs `discover.jl --dimension d` for each dimension given: the polytopes
+are streamed from polyDB (`Polytopes.Lattice.SmoothReflexive`) in the order of their identifiers, and each gets
+stage 1 and then one pass of stage 2 (`CAPS=main3`, the default: last polytopes of dimension at most 3). A dimension
+with more than 500 polytopes is split into JOBS shards (`--shard k/JOBS`: every JOBS-th identifier of
+`RUN/ids/dim<d>/ids.txt.gz`, which the script writes from `certificates/dim<d>/INDEX.tsv.gz`, or
+`discovery/paffenholz.py ids` from Paffenholz's files). In `RUN/dim<d>/` every process writes a journal
+(`journal-*.jsonl`, one line per polytope: decision, method, seconds, statistics of the search), one certificate per
+proved polytope (`certificates-*/ID.proof.json.gz`, replayed by the Julia verifier before the journal line is
+written) and a log.
+
+* **Stopping and continuing.** Ctrl-C stops all processes; the same command continues, each process from its own
+  journal. JOBS may be changed: the journals of the new shards are first filled with what is proved
+  (`discovery/reshard_journals.py`).
+* **Restarts.** polyDB drops a connection that was idle while a batch of polytopes was being worked on, about once
+  per thousand polytopes of a process; the Julia process then ends with an error and the script starts it again. It
+  gives up after three starts in a row that add nothing to the journal.
+* **Further passes.** `CAPS=main4 sh discovery/discover_dimensions.sh RUN 6 7` works on the polytopes that the first
+  pass left open (a line `inconclusive` is tried again when the caps are other ones), then `CAPS=escalation`. What is
+  still open is run singly, with all passes and stage 3:
+  `julia --project=. discovery/discover.jl --polydb ID --output RUN/dim<d>/singles` (§6; `collect.py` reads this
+  folder too).
+* **`collect.py`** rewrites the certificates of the run as documents of the format of `certificates/README.md`, in
+  shards, with `INDEX.tsv.gz`, `SUMMARY.json` and `SHA256SUMS`, and writes the table of the run
+  (`dim<d>/discover.tsv.gz` under `--records`). It never changes a document that `--out` already holds, so with the
+  default `--out certificates` it only adds what is missing there; give another folder to see what a run produces by
+  itself; a polytope that the run left open then has no document, which `collect.py` reports. Nothing of the run
+  is trusted: `certificates/verify.py --root` checks every document from its facets (with its own `--out`: the
+  verifier skips the identifiers that already have a verdict in that folder).
+* **The identifiers and facets** can be compared with Paffenholz's lists
+  (https://polymake.org/polytopes/paffenholz/www/fano.html; the files `fano-v3d.tgz`, ..., `fano-v6d.tgz`,
+  `smooth_fano_7d.gz`, `smooth_fano_8d.gz`, `fv-09-*p.gz` in one folder DIR):
+  `python3 discovery/paffenholz.py compare --source DIR --dims 3 4 5 6 7 --certificates RUN/certificates`.
+
+Nothing in `collect.py`, `rerun_terminals.py`, `run_summary.py` or `paffenholz.py` needs polymake or OSCAR.
+
+### Dimensions 8 and 9
+
+The same script runs them (`sh discovery/discover_dimensions.sh RUN JOBS 8 9`), but they are jobs for a cluster:
+about 330 core-hours for dimension 8 and about 60,000 for dimension 9, plus the hard cases of §4. As an array job,
+task K of N runs one shard and continues from its journal when it is submitted again:
+
+```sh
+export QT_SKIP_INSTANTIATE=1 QT_DATA=RUN/ids
+julia --project=. discovery/discover.jl --dimension 9 --output RUN/dim9 --caps main3 --shard $K/192
+julia --project=. discovery/discover.jl --dimension 8 --output RUN/dim8 --caps main3 --shard $K/64 \
+    --archive smooth_fano_8d.gz
+```
+
+* `QT_DATA` names the folder with the lists of identifiers that the shards are taken from
+  (`RUN/ids/dim9/ids.txt.gz`; `discover_dimensions.sh` writes them), and `QT_SKIP_INSTANTIATE=1` keeps the tasks
+  from installing packages at the same time.
+* Dimension 8 is read here from Paffenholz's file `smooth_fano_8d.gz` (Julia checks its SHA-256), which needs no
+  connection to polyDB; with the script, `ARCHIVE8=/path/smooth_fano_8d.gz sh discovery/discover_dimensions.sh RUN
+  JOBS 8`. The shards are then ranges of the file, so N must stay the same, and a polytope that is in a journal is
+  not tried again by a later pass: what the first pass leaves open is run singly.
+* Dimension 9 is streamed from polyDB, so every task needs a connection to it. A shard sends its list of
+  identifiers to polyDB in one query, and the size of a query is limited (16 MB, about 500,000 identifiers): use at
+  least 32 shards. The run of 2026 had 192.
+* Then `--caps main4` and `--caps escalation` on the same journals, the single cases, and for the hard cases the
+  problem files and the height search (§4, §6).
+* `python3 discovery/collect.py --run RUN --dims 8 9 --out RUN/certificates --records RUN/records --cache RUN/cache`
+  makes the documents. On dimension 8 it was checked on 15,000 structural documents, which it reproduces from the
+  journals of the 2026 run exactly as they are in `certificates/dim8`.
+
+The certificates of dimensions 8 and 9 in `certificates/` were not made by one such run: they come from the runs
+of §§1–4, rewritten as §8 describes, and `discover_dimensions.sh` has been run in full only on dimensions 1 to 7.
+`discovery/runs/dim8` and `discovery/runs/dim9` therefore hold no table of a run: they hold the counts of the
+certificates and the terminal searches of 2026-12-04 named in §0.
+
+### The run of dimensions 1 to 7 (2026-12-04)
+
+`sh discovery/discover_dimensions.sh RUN 6 1 2 3 4 5 6 7` on an Apple-silicon Mac (Julia 1.12.6, OSCAR 1.8.2,
+Polymake.jl 0.13.13; caps `main3`), then `collect.py` into `certificates/`. The records are in
+`discovery/runs/dim<d>/` (`README.md`, and one line per polytope in `discover.tsv.gz`).
+
+| dimension | polytopes | structural | projection to dimension 2 | to dimension 3 | left open | seconds of search (sum) |
+|---:|---:|---:|---:|---:|---|---:|
+| 1 | 1 | 1 (segment) | — | — | | 0 |
+| 2 | 5 | 5 (polygon) | — | — | | 0 |
+| 3 | 18 | 18 | — | — | | 0.4 |
+| 4 | 124 | 122 | — | 2 | | 9 |
+| 5 | 866 | 811 | — | 55 | | 1,140 |
+| 6 | 7,622 | 7,006 | 73 | 541 | R, T(3,4) | 20,436 |
+| 7 | 72,256 | 66,163 | 756 | 5,336 | `F.7D.010348` | 171,926 |
+
+* 54 core-hours in all, 47 of them for the 6,092 projection searches of dimension 7 (to dimension 3: median 11 s;
+  to dimension 2: median 92 s; at most 288 s); a structural proof takes about a millisecond.
+* The three polytopes left open are those that need more than the first pass: for R it ended without a result
+  after 581 s, and the certificate of R is a projection to dimension 5 (§5); T(3,4) has no projection (§5); the
+  last polytope of `F.7D.010348` has dimension 4 (`CAPS=main4`). Their documents, and those of the other 15
+  polytopes outside the theorem of Haase–Paffenholz–Piechnik–Santos (`certificates/dim<d>/BEYOND_HPPS.tsv`), are
+  older than the run and were kept; the run proved those 15 again (5 structural, 10 by projection).
+* A second run of the same command on 2026-12-05 (the same machine, unattended; 49 core-hours, 7.9 hours for
+  dimension 7 with 6 processes) left the same three polytopes open and gave the same documents, byte for byte, in
+  dimensions 1 to 6 and for 72,248 of the 72,255 polytopes of dimension 7. The other seven are projection
+  certificates in which a time limit decided: four have the same projections and other heights, and three end one
+  projection earlier or later.
+* The documents: 80,892 in dimensions 1 to 7, the same identifiers and facet rows as Paffenholz's lists of
+  dimensions 3 to 7 (`paffenholz.py compare`), all passed by `certificates/verify.py` (docs/VERIFY.md).
+* The terminal searches (`rerun_terminals.py --dims 4 5 6 7`, from the recorded projections): 6,765 cases, all
+  settled; 6,065 by the default starting height of Lemma 3.7 and 700 by the height search from it, with at most 45
+  moves except for R (265 moves from cubic excess 106); 984 s in all, the sum over the cases.
 
 ## 8. What the certificates hold now: the fastest construction (November 2026)
 
@@ -204,6 +334,10 @@ the terminal points and the walls did not change.
 * No certificate in certificates/ rests on Sections 3.5–3.6 (Algorithms 3.9 and 3.11): those were
   used only for T(3,5).
 
-Dimension 7: ten of the eleven projection certificates hold explicit heights; `F.7D.010348` holds a height search
-(7 moves from the seed, 0.05 s, against 27 rounds and 17.7 s of Boolean search).  Dimension 6: T(3,4) and R hold height searches (§5).
+Dimension 7: ten of the eleven projection certificates of `BEYOND_HPPS.tsv` hold explicit heights; `F.7D.010348`
+holds a height search (7 moves from the seed, 0.05 s, against 27 rounds and 17.7 s of Boolean search).  Dimension 6:
+T(3,4) and R hold height searches (§5).  The other projection certificates of dimensions 4 to 7 hold the heights
+that the terminal strategies of stage 2 found in the run of 2026-12-04 (§7; carrier SAT, the height recipe or a
+regular triangulation from OSCAR, counted in `discovery/runs/dim<d>/README.md`); they were not compared with the
+other methods and rewritten.
 

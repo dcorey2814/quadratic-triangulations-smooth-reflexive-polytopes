@@ -98,8 +98,9 @@ def main():
     A = pt.lattice_points(r["facets"], V)
     prob = {"name": "F.6D.0803", "dimension": d - 1, "points": A.tolist(), "facets": r["facets"],
             "walls": r["hyperplanes"], "normalized_volume": pt.normalized_volume(r["facets"], V),
-            "source_identifier": "F.6D.0803", "source_facets": F0, "chain": [r["matrix"]], "direction": r["direction"],
-            "convention": "each chain map acts on the current state (y = map * x); the first coordinate is deleted afterwards"}
+            "source_identifier": "F.6D.0803", "source_facets": F0, "chain": [r["matrix"]],
+            "convention": "each chain map acts on the current state (y = map * x); the first coordinate is deleted afterwards",
+            "direction": r["direction"]}
     (out / "F.6D.0803.projection.problem.json").write_text(json.dumps(prob))
     print("wrote the problem file: %d lattice points, %d hyperplanes, normalized volume %d"
           % (len(A), len(r["hyperplanes"]), prob["normalized_volume"]))

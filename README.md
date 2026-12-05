@@ -5,9 +5,10 @@ Code and certificates for
 > D. Corey and S. Payne, *Quadratic triangulations of smooth reflexive polytopes*.
 
 A **quadratic triangulation** of a lattice polytope is a regular, unimodular, flag triangulation of its lattice
-points. Every smooth reflexive polytope of dimension at most nine has one (Theorem 1.1). For every polytope not covered
-by Haase–Paffenholz–Piechnik–Santos (arXiv:1405.1687), `certificates/` holds a certificate that is checked in exact
-arithmetic without repeating any search.
+points. Every smooth reflexive polytope of dimension at most nine has one (Theorem 1.1). For each of the 9,060,505
+polytopes, `certificates/` holds a certificate that is checked in exact arithmetic without repeating any search. In
+dimensions at most 7 all but 18 polytopes are also covered by Haase–Paffenholz–Piechnik–Santos (arXiv:1405.1687);
+the 18 are listed in `certificates/dim6/BEYOND_HPPS.tsv` and `certificates/dim7/BEYOND_HPPS.tsv`.
 
 ## Layout
 
@@ -19,8 +20,9 @@ src/              the algorithms
   search_on_pairs/  Algorithms 3.9 and 3.11 (Python)
   certificate_verifier/  the verifier of certificates/ (Python)
   QuadraticTriangulations.jl, Discover.jl, Verify.jl, Transportation.jl   the Julia package that ties them together
-certificates/     one certificate for every smooth reflexive polytope of dimensions 6–9, in shards; verify.py
-discovery/        rerunning the discovery: the pipeline (discover.jl), the terminal searches (rerun_terminals.py), R
+certificates/     one certificate for every smooth reflexive polytope of dimensions 1–9, in shards; verify.py
+discovery/        rerunning the discovery: the pipeline (discover.jl; whole dimensions: discover_dimensions.sh, then
+                  collect.py), the terminal searches (rerun_terminals.py), records of runs (runs/), R
 transportation/   T(3,4) and T(3,5): Berggren's construction, the searches on all lattice points, run records
 docs/             documentation
 test/             tests of the verifier and of the Julia package
@@ -30,10 +32,17 @@ test/             tests of the verifier and of the Julia package
 
 ```sh
 pip install numpy scipy
-python3 certificates/verify.py --dims 6 7              # the 18 certificates of dimensions 6 and 7, seconds
-python3 certificates/verify.py --ids F.8D.196523       # T(3,5), about four minutes
-python3 certificates/verify.py --jobs 16               # all 8,979,631, about 30 core-hours
+python3 test/test_verifier.py
+python3 certificates/verify.py --dims 1 2 3 4 5 6 7
+python3 certificates/verify.py --ids F.8D.196523
+python3 certificates/verify.py --jobs 16
 ```
+
+Python 3.9 or later. The test takes seconds: it checks dimensions 1 to 5 and makes sure that altered certificates
+are rejected. The three calls of the verifier check the 80,892 certificates of dimensions 1–7 (about 20
+core-minutes, a few minutes on a laptop), T(3,5) (about five minutes), and all 9,060,505 (about 30 core-hours;
+`--jobs` is the number of processes, and `--dims 9 --shard 7/50` is one of 50 parts for a cluster). Every command
+is run from the root of the repository.
 
 What is checked, and the trust base: `docs/VERIFY.md`. The format of the certificates: `certificates/README.md`.
 
@@ -42,12 +51,32 @@ What is checked, and the trust base: `docs/VERIFY.md`. The format of the certifi
 ```sh
 cc -O3 -march=native -std=gnu11 -fPIC -shared -o src/height_search/libqtn.so src/height_search/qtncore.c
 pip install numpy scipy highspy python-sat
-python3 discovery/rerun_terminals.py --dims 7 --out runs/terminals      # the terminal searches, from the recorded projections
-python3 discovery/R/r_projection.py                                    # R: the 87 directions and the projection along e5
+python3 discovery/rerun_terminals.py --dims 4 5 6 7 --out runs/terminals
+python3 discovery/R/r_projection.py
 ```
 
-The whole pipeline, including the search for projections, is the Julia package (`julia --project=. discovery/discover.jl`;
-Julia ≥ 1.11 with OSCAR). T(3,4) and T(3,5): `transportation/README.md`. Everything: `docs/DISCOVERY.md`.
+The first line builds the engine of the height search (if the compiler does not know `-march=native`, leave it
+out). The third runs the terminal searches of dimensions 4–7 again, from the projections recorded in the
+certificates: 6,765 cases, minutes on a laptop. The fourth computes the 87 directions of R and its projection
+along e5 (a few minutes; `discovery/R/README.md`).
+
+The whole pipeline, including the search for projections, is the Julia package (Julia ≥ 1.11 with OSCAR, and a
+connection to polyDB). Its first line below installs OSCAR and the other packages, once, in the newest versions
+that `Project.toml` allows; the runs recorded here were made with Julia 1.12.6, OSCAR 1.8.2 and Polymake.jl 0.13.13.
+On whole dimensions, here dimensions 1–7 with 6 processes (about 54 core-hours, and 420 MB in `runs/`, which is
+not in git):
+
+```sh
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+sh discovery/discover_dimensions.sh runs/discover 6 1 2 3 4 5 6 7
+python3 discovery/collect.py --run runs/discover --dims 1 2 3 4 5 6 7 --out runs/certificates --records runs/records
+python3 certificates/verify.py --root runs/certificates --out runs/verification --dims 1 2 3 4 5 6 7
+```
+
+One polytope: `julia --project=. discovery/discover.jl --polydb F.7D.010348 --output runs/out`. Dimensions 8 and 9
+(about 330 and 60,000 core-hours), the records of runs (`discovery/runs/dim1` … `dim9`) and everything else:
+`docs/DISCOVERY.md`. T(3,4) and T(3,5): `transportation/README.md`. The tests of the Julia package:
+`julia --project=. -e 'using Pkg; Pkg.test()'` (`test/README.md`).
 
 ## The paper and the code
 
@@ -66,8 +95,9 @@ Julia ≥ 1.11 with OSCAR). T(3,4) and T(3,5): `transportation/README.md`. Every
 
 ## Data
 
-All certificates of dimensions 6–9 (`certificates/`, about 290 MB, in gzip-compressed shards of 10,000) and the
-T(3,5) run records (`transportation/t35/runs`, 30 MB) are committed; the repository is about 335 MB.
+All certificates of dimensions 1–9 (`certificates/`, about 290 MB, in gzip-compressed shards of 10,000), the records
+of runs (`discovery/runs`, 0.6 MB) and the T(3,5) run records (`transportation/t35/runs`, 30 MB) are committed; the
+repository is about 340 MB.
 
 ## Citing
 

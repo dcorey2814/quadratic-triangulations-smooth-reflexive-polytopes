@@ -1,0 +1,139 @@
+{
+ "dimension": 8,
+ "polytopes": 749892,
+ "date": "2026-12-04",
+ "machine": "an Apple-silicon Mac",
+ "terminals_machine": null,
+ "pipeline": null,
+ "certificates": {
+  "documents": 749892,
+  "by_qt_type": {
+   "exceptional": 1,
+   "projection": 61008,
+   "structural": 688883
+  },
+  "by_qt_reason": {
+   "type A": 264144,
+   "unit chimney": 248106,
+   "simplex fiber": 116337,
+   "product with a segment": 40767,
+   "product": 19529,
+   "projection to dimension 1": 1,
+   "projection to dimension 2": 7097,
+   "projection to dimension 3": 53895,
+   "projection to dimension 4": 13,
+   "projection to dimension 5": 2,
+   "direct certificate": 1
+  }
+ },
+ "terminal_searches": {
+  "cases": 818,
+  "settled": 818,
+  "not_settled": [],
+  "by_method": {
+   "height search from the default starting height": 818
+  },
+  "by_terminal_dimension": {
+   "3": {
+    "cases": 803,
+    "by_method": {
+     "height search from the default starting height": 803
+    },
+    "lattice_points": {
+     "min": 24,
+     "median": 50,
+     "p90": 82,
+     "p99": 142,
+     "max": 243
+    },
+    "hyperplanes": {
+     "min": 0,
+     "median": 3,
+     "p90": 6,
+     "p99": 9,
+     "max": 17
+    },
+    "height_search_start_excess": null,
+    "height_search_moves": {
+     "min": 1,
+     "median": 1,
+     "p90": 3,
+     "p99": 5,
+     "max": 7
+    },
+    "height_search_single_move": 519,
+    "height_search_seconds": null
+   },
+   "4": {
+    "cases": 13,
+    "by_method": {
+     "height search from the default starting height": 13
+    },
+    "lattice_points": {
+     "min": 90,
+     "median": 166,
+     "p90": 238,
+     "p99": 289,
+     "max": 289
+    },
+    "hyperplanes": {
+     "min": 0,
+     "median": 3,
+     "p90": 4,
+     "p99": 6,
+     "max": 6
+    },
+    "height_search_start_excess": null,
+    "height_search_moves": {
+     "min": 2,
+     "median": 20,
+     "p90": 48,
+     "p99": 159,
+     "max": 159
+    },
+    "height_search_single_move": 0,
+    "height_search_seconds": null
+   },
+   "5": {
+    "cases": 2,
+    "by_method": {
+     "height search from the default starting height": 2
+    },
+    "lattice_points": {
+     "min": 486,
+     "median": 615.5,
+     "p90": 745,
+     "p99": 745,
+     "max": 745
+    },
+    "hyperplanes": {
+     "min": 2,
+     "median": 3.0,
+     "p90": 4,
+     "p99": 4,
+     "max": 4
+    },
+    "height_search_start_excess": null,
+    "height_search_moves": {
+     "min": 8490,
+     "median": 12043.5,
+     "p90": 15597,
+     "p99": 15597,
+     "max": 15597
+    },
+    "height_search_single_move": 0,
+    "height_search_seconds": null
+   }
+  },
+  "seconds_per_case": {
+   "min": 1.73,
+   "median": 6.94,
+   "p90": 8.31,
+   "p99": 11.52,
+   "max": 435.04
+  },
+  "seconds_total": 6517.6,
+  "selection": "the 818 projection certificates that hold a height search (the other 60,190 hold explicit heights or a regular triangulation)",
+  "note": "The times are those of the script as it was that day: it prepared three random starting heights for every case and ran the default starting height in a process of its own, and nearly all of the time of a typical case is this preparation, not the search.  The two cases with a last polytope of dimension 5 are `F.8D.151696` (8,490 moves, 255 s) and `F.8D.196522` (15,597 moves, with the second seed; 435 s)."
+ }
+}

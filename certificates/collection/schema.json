@@ -12,7 +12,7 @@
     "QT_TYPE": {"enum": ["structural", "projection", "exceptional"]},
     "QT_REASON": {
       "anyOf": [
-        {"enum": ["type A", "product", "product with a segment", "unit chimney", "simplex fiber", "direct certificate"]},
+        {"enum": ["segment", "polygon", "type A", "product", "product with a segment", "unit chimney", "simplex fiber", "direct certificate"]},
         {"type": "string", "pattern": "^projection to dimension [1-9]$"}
       ]
     },

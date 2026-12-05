@@ -1,0 +1,137 @@
+{
+ "dimension": 4,
+ "polytopes": 124,
+ "date": "2026-12-04",
+ "machine": "an Apple-silicon Mac",
+ "terminals_machine": "a two-core Linux virtual machine",
+ "pipeline": {
+  "polytopes": 124,
+  "proved": 124,
+  "left_open": [],
+  "seconds_total": 8.5,
+  "julia_version": "1.12.6",
+  "oscar_version": "1.8.2",
+  "polymake_jl_version": "0.13.13",
+  "processes": 1,
+  "structural": {
+   "type A": {
+    "polytopes": 95,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.0,
+     "max": 0.309,
+     "total": 0.309
+    }
+   },
+   "unit chimney": {
+    "polytopes": 25,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.002,
+     "max": 0.069,
+     "total": 0.11
+    }
+   },
+   "product with a segment": {
+    "polytopes": 2,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.001,
+     "p90": 0.002,
+     "max": 0.002,
+     "total": 0.002
+    }
+   }
+  },
+  "projection": {
+   "3": {
+    "polytopes": 2,
+    "coordinates": {
+     "input": 2
+    },
+    "projections": {
+     "min": 1,
+     "median": 1.0,
+     "p90": 1,
+     "max": 1,
+     "total": 2
+    },
+    "lattice_points": {
+     "min": 28,
+     "median": 40.0,
+     "p90": 52,
+     "max": 52,
+     "total": 80
+    },
+    "hyperplanes": {
+     "min": 2,
+     "median": 2.5,
+     "p90": 3,
+     "max": 3,
+     "total": 5
+    },
+    "search_states": {
+     "min": 2,
+     "median": 2.0,
+     "p90": 2,
+     "max": 2,
+     "total": 4
+    },
+    "terminal_found_by": {
+     "dlfmr_carrier_sat": 2
+    },
+    "seconds": {
+     "min": 0.602,
+     "median": 4.0445,
+     "p90": 7.487,
+     "max": 7.487,
+     "total": 8.089
+    }
+   }
+  }
+ },
+ "terminal_searches": {
+  "cases": 2,
+  "settled": 2,
+  "not_settled": [],
+  "by_method": {
+   "default starting height": 2
+  },
+  "by_terminal_dimension": {
+   "3": {
+    "cases": 2,
+    "by_method": {
+     "default starting height": 2
+    },
+    "lattice_points": {
+     "min": 28,
+     "median": 40.0,
+     "p90": 52,
+     "p99": 52,
+     "max": 52
+    },
+    "hyperplanes": {
+     "min": 2,
+     "median": 2.5,
+     "p90": 3,
+     "p99": 3,
+     "max": 3
+    },
+    "height_search_start_excess": null,
+    "height_search_moves": null,
+    "height_search_single_move": 0,
+    "height_search_seconds": null
+   }
+  },
+  "seconds_per_case": {
+   "min": 0.01,
+   "median": 0.030000000000000002,
+   "p90": 0.05,
+   "p99": 0.05,
+   "max": 0.05
+  },
+  "seconds_total": 0.1
+ }
+}

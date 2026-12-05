@@ -217,7 +217,7 @@ def vertices(rows):
                 zp = zsets[p]
                 for q in neg:
                     z = zp & zsets[q]
-                    if z.bit_count() < need:
+                    if bin(z).count("1") < need:          # int.bit_count needs Python 3.10
                         continue
                     if any((zsets[k] & z) == z for k in range(len(rays)) if k != p and k != q):
                         continue

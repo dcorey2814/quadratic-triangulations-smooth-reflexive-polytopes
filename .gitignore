@@ -7,6 +7,7 @@ __pycache__/
 # output of runs and verifications
 runs/
 !transportation/t35/runs/
+!discovery/runs/
 out/
 verification/
 results/

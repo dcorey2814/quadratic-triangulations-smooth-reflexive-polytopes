@@ -70,7 +70,7 @@ def _cliques(n, edges, size):
         nbr[i] |= 1 << j
         nbr[j] |= 1 << i
     for i in range(n):
-        deg[i] = nbr[i].bit_count()
+        deg[i] = bin(nbr[i]).count("1")
     order = sorted(range(n), key=lambda v: deg[v])
     pos = {v: k for k, v in enumerate(order)}
     later = [0] * n
@@ -91,7 +91,7 @@ def _cliques(n, edges, size):
         PX = P | X
         best, u = -1, None
         for w in _iter_bits(PX):
-            c = (P & nbr[w]).bit_count()
+            c = bin(P & nbr[w]).count("1")
             if c > best:
                 best, u = c, w
         cand = P & ~nbr[u]
@@ -120,7 +120,10 @@ def _check_batch(S, A1, h, hmax):
     """Unimodularity and (3.3) for a batch of simplices S (B, n+1); A1 = [1 | A]."""
     B, k = S.shape
     M = A1[S]                                         # (B, k, k): rows [1, a] of the vertices
-    Minv = np.rint(np.linalg.inv(M.astype(float))).astype(np.int64)
+    try:
+        Minv = np.rint(np.linalg.inv(M.astype(float))).astype(np.int64)
+    except np.linalg.LinAlgError:                     # a clique of affinely dependent points
+        raise Failure("a maximal clique does not span a unimodular simplex")
     eye = np.broadcast_to(np.eye(k, dtype=np.int64), (B, k, k))
     if not np.array_equal(np.einsum("bij,bjk->bik", M, Minv), eye):
         raise Failure("a maximal clique does not span a unimodular simplex")

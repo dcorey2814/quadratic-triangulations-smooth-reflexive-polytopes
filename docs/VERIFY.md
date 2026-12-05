@@ -8,24 +8,34 @@ answer is then checked exactly.
 
 ```bash
 pip install numpy scipy
-python3 certificates/verify.py --dims 6 7                  # the 18 polytopes of dimensions 6 and 7, seconds
-python3 certificates/verify.py --ids F.8D.196523           # T(3,5): 5,128,095 simplices, about four minutes
-python3 certificates/verify.py --dims 8 --sample 1000      # 1,000 random documents of every shard
-python3 certificates/verify.py --jobs 16                   # everything, about 30 core-hours
-python3 certificates/verify.py --dims 9 --shard 7/50       # slice 7 of 50 (one task of an array job)
-python3 test/test_verifier.py                              # dimensions 6 and 7, and altered documents that must fail
 ```
 
+Python 3.9 or later; every command is run from the root of the repository.
+
+| command | what it checks | time |
+|---|---|---|
+| `python3 test/test_verifier.py` | every document of dimensions 1 to 5 and the 18 of `BEYOND_HPPS.tsv`; altered documents, which must fail | seconds |
+| `python3 certificates/verify.py --dims 1 2 3 4 5 6 7` | the 80,892 polytopes of dimensions 1 to 7 | about 20 core-minutes |
+| `python3 certificates/verify.py --ids F.8D.196523` | T(3,5): 5,128,095 simplices | about five minutes |
+| `python3 certificates/verify.py --dims 8 --sample 1000` | 1,000 random documents of every shard of dimension 8 | about 20 core-minutes |
+| `python3 certificates/verify.py --jobs 16` | everything, with 16 processes (the default is one per core) | about 30 core-hours |
+| `python3 certificates/verify.py --dims 9 --shard 7/50` | slice 7 of 50 of dimension 9: one task of an array job | |
+| `python3 certificates/verify.py --root FOLDER --out FOLDER/verification --dims 7` | documents elsewhere (`FOLDER/dim7/`) | |
+
 Verdicts go to `verification/verdicts-dimN.jsonl` (one line per document; a rerun skips the documents already
-there) and a summary to `verification/summary.json`.
+there) and a summary to `verification/summary.json`; `--out` names another folder, which documents from another
+`--root` need, since a verdict is recorded under the identifier alone.
 
 ## What is proved
 
 For a smooth reflexive polytope P of dimension d the statement is: *P has a quadratic triangulation, assuming that
 every smooth reflexive polytope of dimension less than d has one.* The assumption enters only at the leaves
 `known_smooth_reflexive_base` of structural certificates, which must be polytopes of smaller dimension with all
-constants 1 obtained from P through steps that preserve smoothness. Dimensions at most 5 and the polytopes of
-dimensions 6 and 7 not in `certificates/` are covered by Haase–Paffenholz–Piechnik–Santos.
+constants 1 obtained from P through steps that preserve smoothness. `certificates/` holds a document for every
+smooth reflexive polytope of dimensions 1 to 9, so the induction starts with the segment and uses, besides the
+theorems named below, nothing that is not checked here. (Dimensions at most 5 and all polytopes of dimensions 6 and 7
+but the 18 of `certificates/dim6/BEYOND_HPPS.tsv` and `certificates/dim7/BEYOND_HPPS.tsv` are also covered by
+Haase–Paffenholz–Piechnik–Santos.)
 
 ## What is checked
 
@@ -73,20 +83,23 @@ NumPy 64-bit integers are used only where a bound computed beforehand rules out 
 ## Trust base
 
 The identifiers are bound to polytopes by `FACETS`, which are polyDB's facets; that each root is a smooth reflexive
-polytope of the classification is taken from polyDB. The push-forward of hyperplanes implements HPPS's construction
+polytope of the classification is taken from polyDB. (For dimensions 3 to 7, `discovery/paffenholz.py compare`
+checks that the documents have the identifiers and facet rows of Paffenholz's lists, and that none is missing.) The push-forward of hyperplanes implements HPPS's construction
 as in `src/projection/Projection.jl`. Nothing else is assumed: no search, solver output or floating-point result is
 trusted without an exact check.
 
 ## Results
 
-| run (2026-12-01) | documents | failures |
+| run | documents | failures |
 |---|---:|---:|
-| all of dimensions 6 and 7 | 18 | 0 |
-| T(3,5) | 1 | 0 |
-| every document of six shards: dimension 8 structural 0 and 40, projection 0 and 6; dimension 9 structural 0, projection 0 | 51,008 | 0 |
+| all of dimensions 1 to 7 (2026-12-04) | 80,892 | 0 |
+| the 18 documents of `BEYOND_HPPS.tsv` (2026-12-01) | 18 | 0 |
+| T(3,5) (2026-12-01) | 1 | 0 |
+| every document of six shards: dimension 8 structural 0 and 40, projection 0 and 6; dimension 9 structural 0, projection 0 (2026-12-01) | 51,008 | 0 |
 | 300 random documents of each of those shards (an earlier run) | 1,800 | 0 |
 
-Measured speed: about 2 ms per structural document and 0.1 s per projection document on one core.
+Measured speed: about 2 ms per structural document and 0.1 s per projection document on one core in dimensions 8
+and 9; dimension 7 took 13 core-minutes for its 72,256 documents.
 
 The certificates were also replayed in full by the earlier Julia verifier of the package (src/Verify.jl) on
 2026-10-15/16 in the format they had then (749,892 and 8,229,721 certificates, no failures).

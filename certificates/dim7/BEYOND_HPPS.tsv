@@ -1,0 +1,17 @@
+id	qt_type	qt_reason	note
+F.7D.004065	projection	projection to dimension 3	
+F.7D.005078	projection	projection to dimension 3	
+F.7D.005079	projection	projection to dimension 3	
+F.7D.009004	projection	projection to dimension 3	
+F.7D.010348	projection	projection to dimension 4	
+F.7D.010351	projection	projection to dimension 3	
+F.7D.010869	structural	unit chimney	unit chimney over R
+F.7D.010986	structural	unit chimney	unit chimney over R
+F.7D.011756	structural	product with a segment	R x [-1,1]
+F.7D.019743	projection	projection to dimension 3	
+F.7D.026245	projection	projection to dimension 3	
+F.7D.026254	projection	projection to dimension 3	
+F.7D.026312	projection	projection to dimension 3	
+F.7D.026669	projection	projection to dimension 3	
+F.7D.032084	structural	unit chimney	unit chimney over T(3,4)
+F.7D.032088	structural	product with a segment	T(3,4) x [-1,1]

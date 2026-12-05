@@ -9,8 +9,10 @@ The repository root is the Julia package `QuadraticTriangulations` (`Project.tom
 
 ## Installation
 
+From the root of the repository:
+
 ```sh
-julia --project=. -e 'using Pkg; Pkg.instantiate()'     # from the repository root
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia --project=. -e 'using Pkg; Pkg.test()'
 ```
 

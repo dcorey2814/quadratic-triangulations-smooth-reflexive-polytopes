@@ -1,11 +1,16 @@
-# Certificates: one document for every smooth reflexive polytope of dimensions 6–9
+# Certificates: one document for every smooth reflexive polytope of dimensions 1–9
 
-One JSON document per polytope, 8,979,631 in all, keyed by the identifier in the classification
+One JSON document per polytope, 9,060,505 in all, keyed by the identifier in the classification
 (`Polytopes.Lattice.SmoothReflexive` in polyDB). Each document gives the facets of the polytope and a certificate
 that it has a quadratic triangulation: a *structural* proof tree (Section 2.1 of the paper), a sequence of
 *projections* with the heights of a quadratic triangulation of the last polytope (Section 2.2), or the heights of a
 quadratic triangulation of the polytope itself (*exceptional*: T(3,4) and T(3,5)). The documents are the proposed
 polyDB collection (`collection/`).
+
+In dimensions at most 7 all but 18 polytopes are covered by the theorem of Haase–Paffenholz–Piechnik–Santos
+(arXiv:1405.1687). Their documents are here all the same, found by the pipeline of this repository (`discovery/`),
+so that the collection is complete and the certificates of each dimension rest only on those of smaller dimensions.
+The 18 others are listed in `dim6/BEYOND_HPPS.tsv` (R and T(3,4)) and `dim7/BEYOND_HPPS.tsv` (16 polytopes).
 
 ## Layout
 
@@ -18,27 +23,41 @@ dimN/projection/shard-NNNN.jsonl.gz
 dimN/exceptional/shard-NNNN.jsonl.gz
 dimN/INDEX.tsv.gz                      identifier -> shard and line
 dimN/SUMMARY.json, dimN/SHA256SUMS     counts by type and construction; checksums of the shards
+dim6/BEYOND_HPPS.tsv, dim7/BEYOND_HPPS.tsv   the polytopes outside the theorem of Haase–Paffenholz–Piechnik–Santos:
+                                       identifier, type, reason and, where there is one, a description
 ```
 
 | dimension | documents | structural | projection | exceptional | gzipped |
 |---:|---:|---:|---:|---:|---:|
-| 6 | 2 | — | 1 (R) | 1 (T(3,4)) | < 0.1 MB |
-| 7 | 16 | 5 | 11 | — | < 0.1 MB |
+| 1 | 1 | 1 | — | — | < 0.1 MB |
+| 2 | 5 | 5 | — | — | < 0.1 MB |
+| 3 | 18 | 18 | — | — | < 0.1 MB |
+| 4 | 124 | 122 | 2 | — | < 0.1 MB |
+| 5 | 866 | 811 | 55 | — | < 0.1 MB |
+| 6 | 7,622 | 7,006 | 615 (one is R) | 1 (T(3,4)) | 0.2 MB |
+| 7 | 72,256 | 66,163 | 6,093 | — | 2.1 MB |
 | 8 | 749,892 | 688,883 | 61,008 | 1 (T(3,5)) | 24 MB |
 | 9 | 8,229,721 | 7,430,924 | 798,797 | — | 233 MB |
 
-Dimensions 6 and 7 list only the polytopes outside the theorem of Haase–Paffenholz–Piechnik–Santos.
+Outside the theorem of Haase–Paffenholz–Piechnik–Santos are, in dimension 6, R (a projection certificate) and T(3,4)
+(exceptional), and in dimension 7 eleven polytopes with projection certificates and five with structural ones (products
+with a segment and unit chimneys over R and T(3,4)); these 18 documents are older than the others of their dimensions
+and are the ones the paper describes.
 
 ## Verifying
 
 ```bash
 pip install numpy scipy
-python3 certificates/verify.py --dims 6 7                 # seconds
-python3 certificates/verify.py --dims 8 --sample 1000     # a random sample of every shard
-python3 certificates/verify.py --ids F.8D.196523          # T(3,5): about four minutes
-python3 certificates/verify.py --jobs 16                  # everything; about 30 core-hours
-python3 certificates/verify.py --dims 9 --shard 7/50      # one of 50 slices, for a cluster array job
+python3 certificates/verify.py --dims 1 2 3 4 5 6 7
+python3 certificates/verify.py --dims 8 --sample 1000
+python3 certificates/verify.py --ids F.8D.196523
+python3 certificates/verify.py --jobs 16
+python3 certificates/verify.py --dims 9 --shard 7/50
 ```
+
+In this order: the 80,892 documents of dimensions 1 to 7 (about 20 core-minutes); 1,000 random documents of every
+shard of dimension 8; T(3,5) (about five minutes); everything (about 30 core-hours, here with 16 processes); one
+of 50 slices of dimension 9, for an array job on a cluster.
 
 The verifier first compares every shard with `SHA256SUMS`, then checks every selected document in exact integer
 and rational arithmetic and writes one verdict per document to `verification/verdicts-dimN.jsonl` (an interrupted
@@ -55,7 +74,8 @@ short:
   no edge crossing a hyperplane;
 * **exceptional**: Proposition 3.6 for the heights on the lattice points of the polytope.
 
-`test/test_verifier.py` runs the verifier on dimensions 6 and 7 and on altered documents, which must fail.
+`test/test_verifier.py` runs the verifier on dimensions 1 to 5, on the 18 documents of `BEYOND_HPPS.tsv` and on altered
+documents, which must fail.
 
 ## The document
 
@@ -70,7 +90,7 @@ Conventions:
 |---|---|
 | `_id`, `DIM` | identifier in `Polytopes.Lattice.SmoothReflexive`; dimension |
 | `FACETS` | facet inequalities in polyDB's presentation, the coordinates x of everything below |
-| `QT_TYPE`, `QT_REASON` | `structural` / `projection` / `exceptional`; the phrase (type A, product, product with a segment, unit chimney, simplex fiber, projection to dimension k, direct certificate) |
+| `QT_TYPE`, `QT_REASON` | `structural` / `projection` / `exceptional`; the phrase (segment, polygon, type A, product, product with a segment, unit chimney, simplex fiber, projection to dimension k, direct certificate) |
 | `STRUCTURAL` | the steps of the proof tree in preorder (below) |
 | `PROJECTION` | `MATRIX` (U, only when not the identity), `SEQUENCE`, `HEIGHTS`, `N_LATTICE_POINTS`, `NORMALIZED_VOLUME` |
 | `DIRECT` | `NAME`, `HEIGHTS`, `N_LATTICE_POINTS`, `NORMALIZED_VOLUME` |
@@ -104,7 +124,8 @@ kept for each normal. Redundant rows are allowed.
   (M a, −Σ M a) has one entry +1, one −1 and zeros elsewhere: a root of A_d. The quadratic
   triangulation is cut out by the type-A hyperplanes (HPPS Theorem 3.3).
 - `known_smooth_reflexive_base` (a smooth reflexive polytope of smaller dimension, all constants 1),
-  `quadratic_polygon` (HPPS Proposition 2.25), `integral_interval`: leaves.
+  `quadratic_polygon` (HPPS Proposition 2.25), `integral_interval`: leaves. In dimensions 1 and 2 the polytope is
+  itself such a leaf (`QT_REASON` segment, polygon).
 
 **Projection.** Start from y = U x (U = `MATRIX`, or the identity), so the facets become a ↦ a·U⁻¹.
 Delete the coordinates of `SEQUENCE` one at a time, each numbered in the current coordinates. At each
@@ -136,9 +157,18 @@ lexicographic order. The regular subdivision these heights induce is a quadratic
 
 ## Provenance
 
-The documents were made on 2026-11-30 from a larger version (with intermediate polytopes, hyperplanes, lattice points
-and provenance in every document) by a conversion that is not part of this repository; every document of dimensions 6
-and 7, every exceptional document and samples of the others were then reconstructed and compared with it. On
+The documents of dimensions 8 and 9 and the 18 documents of `BEYOND_HPPS.tsv` were made on 2026-11-30 from a larger
+version (with intermediate polytopes, hyperplanes, lattice points and provenance in every document) by a conversion
+that is not part of this repository; each of the 18, every exceptional document and samples of the others were then
+reconstructed and compared with it. On
 2026-12-01 the document of R (F.6D.0803) was replaced by its projection certificate (`discovery/R/`) and the heights
 of T(3,5) by those of the certificate of 2026-11-22 (`transportation/t35/runs/2026-11-22_berggren_alternation/`,
 reordered to the lattice points of polyDB's presentation).
+
+The documents of dimensions 1 to 5, and those of dimensions 6 and 7 not listed in `BEYOND_HPPS.tsv`, were made on
+2026-12-04 by `discovery/collect.py` from a run of the pipeline on the whole dimensions
+(`discovery/discover_dimensions.sh`; the records of the run are in `discovery/runs/`). Their identifiers and facets
+are polyDB's; they were compared with Paffenholz's lists of smooth reflexive polytopes
+(https://polymake.org/polytopes/paffenholz/www/fano.html) by `discovery/paffenholz.py compare`: every polytope of
+the lists of dimensions 3 to 7 has a document with the same facet rows, and there is no other document. Dimensions 1
+and 2 are not in those lists; polyDB has them as `F.1D.0` and `F.2D.0`, …, `F.2D.4`.

@@ -1,0 +1,31 @@
+{
+ "dimension": 2,
+ "polytopes": 5,
+ "date": "2026-12-04",
+ "machine": "an Apple-silicon Mac",
+ "terminals_machine": null,
+ "pipeline": {
+  "polytopes": 5,
+  "proved": 5,
+  "left_open": [],
+  "seconds_total": 0.0,
+  "julia_version": "1.12.6",
+  "oscar_version": "1.8.2",
+  "polymake_jl_version": "0.13.13",
+  "processes": 1,
+  "structural": {
+   "polygon": {
+    "polytopes": 5,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.005,
+     "max": 0.005,
+     "total": 0.005
+    }
+   }
+  },
+  "projection": {}
+ },
+ "terminal_searches": null
+}

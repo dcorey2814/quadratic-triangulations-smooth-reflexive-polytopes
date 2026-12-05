@@ -1,0 +1,27 @@
+{
+ "format": "minimal 1.0",
+ "dimension": 4,
+ "documents": 124,
+ "shard_size": 10000,
+ "shards": {
+  "structural": 1,
+  "projection": 1
+ },
+ "by_qt_type": {
+  "projection": 2,
+  "structural": 122
+ },
+ "by_qt_reason": {
+  "product with a segment": 2,
+  "projection to dimension 3": 2,
+  "type A": 95,
+  "unit chimney": 25
+ },
+ "bytes": {
+  "gzipped": 2332,
+  "uncompressed": 35073
+ },
+ "source": "the smooth reflexive polytopes of dimension 4 of polyDB (Polytopes.Lattice.SmoothReflexive), which are Paffenholz's lists (https://polymake.org/polytopes/paffenholz/www/fano.html)",
+ "made_from": "a run of discovery/discover.jl on the whole dimension by discovery/collect.py",
+ "created": "2026-12-04"
+}

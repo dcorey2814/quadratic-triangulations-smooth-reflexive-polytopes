@@ -1,7 +1,7 @@
 """Command line: verify certificate shards.
 
     python3 certificates/verify.py                         every shard of every dimension
-    python3 certificates/verify.py --dims 6 7              dimensions 6 and 7
+    python3 certificates/verify.py --dims 1 2 3 4 5 6 7    dimensions 1 to 7
     python3 certificates/verify.py --dims 9 --types projection --shard 3/40 --jobs 8
     python3 certificates/verify.py --ids F.7D.010348 F.8D.196523
     python3 certificates/verify.py --dims 8 --sample 1000 --seed 1
@@ -59,7 +59,7 @@ def _work(line):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="verify.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2] / "certificates"))
-    ap.add_argument("--dims", type=int, nargs="*", default=[6, 7, 8, 9])
+    ap.add_argument("--dims", type=int, nargs="*", default=None, help="default: every dimension in --root")
     ap.add_argument("--types", nargs="*", default=list(TYPES), choices=TYPES)
     ap.add_argument("--ids", nargs="*", default=None, help="identifiers (or a file of identifiers with --ids @FILE)")
     ap.add_argument("--shard", default=None, help="k/n: the k-th of n slices of the shard files (1-based)")
@@ -71,6 +71,8 @@ def main(argv=None):
     ap.add_argument("--verbose", action="store_true", help="print every verdict")
     a = ap.parse_args(argv)
     root = Path(a.root)
+    if not a.dims:
+        a.dims = sorted(int(p.name[3:]) for p in root.glob("dim[1-9]") if p.is_dir())
     ids = None
     if a.ids is not None:
         ids = set()

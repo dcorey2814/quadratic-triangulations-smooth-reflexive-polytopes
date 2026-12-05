@@ -1,0 +1,292 @@
+{
+ "dimension": 7,
+ "polytopes": 72256,
+ "date": "2026-12-04",
+ "machine": "an Apple-silicon Mac",
+ "terminals_machine": "a two-core Linux virtual machine",
+ "pipeline": {
+  "polytopes": 72256,
+  "proved": 72255,
+  "left_open": [
+   "F.7D.010348"
+  ],
+  "seconds_total": 171926.4,
+  "julia_version": "1.12.6",
+  "oscar_version": "1.8.2",
+  "polymake_jl_version": "0.13.13",
+  "processes": 6,
+  "structural": {
+   "type A": {
+    "polytopes": 31489,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.001,
+     "max": 9.036,
+     "total": 92.23800000000074
+    }
+   },
+   "unit chimney": {
+    "polytopes": 20676,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.001,
+     "p90": 0.004,
+     "max": 2.428,
+     "total": 65.0610000000018
+    }
+   },
+   "simplex fiber": {
+    "polytopes": 8809,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.003,
+     "p90": 0.007,
+     "max": 1.925,
+     "total": 45.273999999999226
+    }
+   },
+   "product with a segment": {
+    "polytopes": 3568,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.001,
+     "p90": 0.002,
+     "max": 0.117,
+     "total": 4.361999999999834
+    }
+   },
+   "product": {
+    "polytopes": 1621,
+    "seconds": {
+     "min": 0.0,
+     "median": 0.001,
+     "p90": 0.003,
+     "max": 0.317,
+     "total": 5.793999999999988
+    }
+   }
+  },
+  "projection": {
+   "2": {
+    "polytopes": 756,
+    "coordinates": {
+     "input": 756
+    },
+    "projections": {
+     "min": 5,
+     "median": 5.0,
+     "p90": 5,
+     "max": 5,
+     "total": 3780
+    },
+    "lattice_points": {
+     "min": 8,
+     "median": 18.0,
+     "p90": 32,
+     "max": 50,
+     "total": 15327
+    },
+    "hyperplanes": {
+     "min": 0,
+     "median": 3.0,
+     "p90": 6,
+     "max": 12,
+     "total": 2622
+    },
+    "search_states": {
+     "min": 6,
+     "median": 6.0,
+     "p90": 6,
+     "max": 13,
+     "total": 4583
+    },
+    "terminal_found_by": {
+     "deterministic_height_recipe": 599,
+     "oscar_regular_triangulation": 157
+    },
+    "seconds": {
+     "min": 1.334,
+     "median": 92.47149999999999,
+     "p90": 134.717,
+     "max": 287.952,
+     "total": 76017.763
+    }
+   },
+   "3": {
+    "polytopes": 5336,
+    "coordinates": {
+     "input": 5336
+    },
+    "projections": {
+     "min": 4,
+     "median": 4.0,
+     "p90": 4,
+     "max": 4,
+     "total": 21344
+    },
+    "lattice_points": {
+     "min": 21,
+     "median": 59.0,
+     "p90": 100,
+     "max": 249,
+     "total": 343529
+    },
+    "hyperplanes": {
+     "min": 0,
+     "median": 3.0,
+     "p90": 6,
+     "max": 18,
+     "total": 16212
+    },
+    "search_states": {
+     "min": 5,
+     "median": 5.0,
+     "p90": 5,
+     "max": 21,
+     "total": 26933
+    },
+    "terminal_found_by": {
+     "dlfmr_carrier_sat": 4455,
+     "deterministic_height_recipe": 488,
+     "oscar_regular_triangulation": 393
+    },
+    "seconds": {
+     "min": 0.33,
+     "median": 10.8105,
+     "p90": 47.279,
+     "max": 209.023,
+     "total": 94725.92899999996
+    }
+   }
+  }
+ },
+ "terminal_searches": {
+  "cases": 6093,
+  "settled": 6093,
+  "not_settled": [],
+  "by_method": {
+   "default starting height": 5477,
+   "height search from the default starting height": 616
+  },
+  "by_terminal_dimension": {
+   "2": {
+    "cases": 756,
+    "by_method": {
+     "default starting height": 756
+    },
+    "lattice_points": {
+     "min": 8,
+     "median": 18.0,
+     "p90": 32,
+     "p99": 44,
+     "max": 50
+    },
+    "hyperplanes": {
+     "min": 0,
+     "median": 3.0,
+     "p90": 6,
+     "p99": 10,
+     "max": 12
+    },
+    "height_search_start_excess": null,
+    "height_search_moves": null,
+    "height_search_single_move": 0,
+    "height_search_seconds": null
+   },
+   "3": {
+    "cases": 5336,
+    "by_method": {
+     "default starting height": 4721,
+     "height search from the default starting height": 615
+    },
+    "lattice_points": {
+     "min": 21,
+     "median": 59.0,
+     "p90": 100,
+     "p99": 156,
+     "max": 249
+    },
+    "hyperplanes": {
+     "min": 0,
+     "median": 3.0,
+     "p90": 6,
+     "p99": 9,
+     "max": 18
+    },
+    "height_search_start_excess": {
+     "min": 1,
+     "median": 3,
+     "p90": 7,
+     "p99": 14,
+     "max": 30
+    },
+    "height_search_moves": {
+     "min": 1,
+     "median": 3,
+     "p90": 6,
+     "p99": 10,
+     "max": 45
+    },
+    "height_search_single_move": 148,
+    "height_search_seconds": {
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.0,
+     "p99": 0.0,
+     "max": 0.1
+    }
+   },
+   "4": {
+    "cases": 1,
+    "by_method": {
+     "height search from the default starting height": 1
+    },
+    "lattice_points": {
+     "min": 85,
+     "median": 85,
+     "p90": 85,
+     "p99": 85,
+     "max": 85
+    },
+    "hyperplanes": {
+     "min": 3,
+     "median": 3,
+     "p90": 3,
+     "p99": 3,
+     "max": 3
+    },
+    "height_search_start_excess": {
+     "min": 7,
+     "median": 7,
+     "p90": 7,
+     "p99": 7,
+     "max": 7
+    },
+    "height_search_moves": {
+     "min": 7,
+     "median": 7,
+     "p90": 7,
+     "p99": 7,
+     "max": 7
+    },
+    "height_search_single_move": 0,
+    "height_search_seconds": {
+     "min": 0.0,
+     "median": 0.0,
+     "p90": 0.0,
+     "p99": 0.0,
+     "max": 0.0
+    }
+   }
+  },
+  "seconds_per_case": {
+   "min": 0.02,
+   "median": 0.06,
+   "p90": 0.65,
+   "p99": 0.88,
+   "max": 2.16
+  },
+  "seconds_total": 878.8
+ }
+}

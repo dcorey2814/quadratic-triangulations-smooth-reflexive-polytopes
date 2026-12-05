@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("ids", nargs="*")
-ap.add_argument("--dims", type=int, nargs="*", default=[6, 7, 8, 9])
+ap.add_argument("--dims", type=int, nargs="*", default=[1, 2, 3, 4, 5, 6, 7, 8, 9])
 ap.add_argument("--types", nargs="*", default=["structural", "projection", "exceptional"])
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
