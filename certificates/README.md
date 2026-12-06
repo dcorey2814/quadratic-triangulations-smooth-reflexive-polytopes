@@ -48,21 +48,23 @@ and are the ones the paper describes.
 
 ```bash
 pip install numpy scipy
+python3 certificates/verify.py
 python3 certificates/verify.py --dims 1 2 3 4 5 6 7
-python3 certificates/verify.py --dims 8 --sample 1000
 python3 certificates/verify.py --ids F.8D.196523
-python3 certificates/verify.py --jobs 16
-python3 certificates/verify.py --dims 9 --shard 7/50
+python3 certificates/verify.py --dims 8 9 --sample 25
+python3 certificates/verify.py --dims 9 --shard 7/80
+python3 certificates/verify.py --dims 9 --summary
 ```
 
-In this order: the 80,892 documents of dimensions 1 to 7 (about 20 core-minutes); 1,000 random documents of every
-shard of dimension 8; T(3,5) (about five minutes); everything (about 30 core-hours, here with 16 processes); one
-of 50 slices of dimension 9, for an array job on a cluster.
+In this order: everything (about 210 core-hours with Python 3.9, half of that with Python 3.13; nearly all of it is
+dimension 9, and dimension 8 takes 8 core-hours); the 80,892 documents of dimensions 1 to 7 (about 20 core-minutes);
+T(3,5) (about five minutes); 25 random documents of every shard file of dimensions 8 and 9; one of 80 parts of
+dimension 9, for an array job on a cluster; and the count of the verdicts of all parts.
 
 The verifier first compares every shard with `SHA256SUMS`, then checks every selected document in exact integer
-and rational arithmetic and writes one verdict per document to `verification/verdicts-dimN.jsonl` (an interrupted
-run resumes) and a summary to `verification/summary.json`. What it checks is described in `docs/VERIFY.md`; in
-short:
+and rational arithmetic and writes one verdict per document to `verification/verdicts-dimN.jsonl`. A run that was
+stopped goes on with the same command, and the summary at the end (also `verification/summary.json`) counts every
+document selected, whenever it was checked. What it checks is described in `docs/VERIFY.md`; in short:
 
 * **structural**: every step of the tree is replayed from the facets: the hypotheses of the construction are
   checked on the node (one facet with +1 and one with −1 for a chimney, unimodular matrices, roots of type A, and so

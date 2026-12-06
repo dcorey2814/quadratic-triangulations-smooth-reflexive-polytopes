@@ -15,16 +15,37 @@ Python 3.9 or later; every command is run from the root of the repository.
 | command | what it checks | time |
 |---|---|---|
 | `python3 test/test_verifier.py` | every document of dimensions 1 to 5 and the 18 of `BEYOND_HPPS.tsv`; altered documents, which must fail | seconds |
+| `python3 certificates/verify.py` | everything: the 9,060,505 polytopes of dimensions 1 to 9 | about 210 core-hours |
 | `python3 certificates/verify.py --dims 1 2 3 4 5 6 7` | the 80,892 polytopes of dimensions 1 to 7 | about 20 core-minutes |
+| `python3 certificates/verify.py --dims 8` | the 749,892 polytopes of dimension 8 | about 8 core-hours |
+| `python3 certificates/verify.py --dims 9` | the 8,229,721 polytopes of dimension 9 | about 200 core-hours |
 | `python3 certificates/verify.py --ids F.8D.196523` | T(3,5): 5,128,095 simplices | about five minutes |
-| `python3 certificates/verify.py --dims 8 --sample 1000` | 1,000 random documents of every shard of dimension 8 | about 20 core-minutes |
-| `python3 certificates/verify.py --jobs 16` | everything, with 16 processes (the default is one per core) | about 30 core-hours |
-| `python3 certificates/verify.py --dims 9 --shard 7/50` | slice 7 of 50 of dimension 9: one task of an array job | |
+| `python3 certificates/verify.py --dims 8 9 --sample 25` | 25 random documents of every shard file of dimensions 8 and 9 (22,501 documents) | about 40 core-minutes |
+| `python3 certificates/verify.py --dims 9 --shard 7/80` | part 7 of 80 of dimension 9: one task of an array job | 1 to 4 core-hours |
+| `python3 certificates/verify.py --dims 9 --summary` | nothing: counts the verdicts that are there | a minute |
 | `python3 certificates/verify.py --root FOLDER --out FOLDER/verification --dims 7` | documents elsewhere (`FOLDER/dim7/`) | |
 
-Verdicts go to `verification/verdicts-dimN.jsonl` (one line per document; a rerun skips the documents already
-there) and a summary to `verification/summary.json`; `--out` names another folder, which documents from another
-`--root` need, since a verdict is recorded under the identifier alone.
+The times are those of Python 3.9 on one 2.1 GHz core; Python 3.13 takes half as long (nearly all of the time is
+exact rational arithmetic in the replay of the projections). By default there is one process per core; `--jobs N`
+sets the number.
+
+**Verdicts.** One line per document goes to `verification/verdicts-dimN.jsonl` (about 200 bytes a line, 2 GB for all
+dimensions; `--out` names another folder). A document that has a verdict there is not checked again, so a run that
+was stopped with Ctrl-C goes on with the same command. The run ends with one line for each dimension and one for
+the whole selection (`documents`, `passed`, `failed`), which count every document selected, whether it was checked
+in this run (`checked_now`) or in an earlier one (`checked_before`); the same goes to `verification/summary.json`.
+The exit status is 0 only when every document selected has passed.
+
+**On a cluster.** `--shard K/N` takes every N-th shard file, beginning with the K-th. Dimension 9 has 744 shard
+files of structural documents and 80 of projection documents, so with N = 80 every part has one of the 80 files
+that take the time. A run with `--shard K/N` writes to its own files (`verdicts-dim9.slice-K-of-N.jsonl`,
+`summary.slice-K-of-N.json`), so the tasks can share the folder. When all are done, `--dims 9 --summary` counts the
+verdicts of all parts against the documents: it prints the same lines, with the number of documents that have no
+verdict, and its exit status is 0 only when every document has a verdict and has passed (1: a document failed;
+3: documents without a verdict).
+
+**Documents from another folder** (`--root`) need their own `--out`, since a verdict is recorded under the
+identifier alone.
 
 ## What is proved
 
@@ -97,9 +118,17 @@ trusted without an exact check.
 | T(3,5) (2026-12-01) | 1 | 0 |
 | every document of six shards: dimension 8 structural 0 and 40, projection 0 and 6; dimension 9 structural 0, projection 0 (2026-12-01) | 51,008 | 0 |
 | 300 random documents of each of those shards (an earlier run) | 1,800 | 0 |
+| 100 random documents of every shard file of dimension 8, with T(3,5) (2026-12-05) | 7,601 | 0 |
+| 25 random documents of every shard file of dimension 9 (2026-12-05) | 20,600 | 0 |
+| the 34 documents of dimensions 8 and 9 with a last polytope of dimension 5 or 6 (2026-12-05) | 34 | 0 |
 
-Measured speed: about 2 ms per structural document and 0.1 s per projection document on one core in dimensions 8
-and 9; dimension 7 took 13 core-minutes for its 72,256 documents.
+No run of this verifier over all documents of dimensions 8 and 9 is recorded here yet.
+
+Measured speed on one 2.1 GHz core with Python 3.9 (2026-12-05): about 1 ms per structural document; per projection
+document 0.46 s on average in dimension 8 and 0.9 s in dimension 9, where it grows along the shard files from 0.3 s
+(`shard-0000`) to 1.4 s (`shard-0079`); dimension 7 took 13 core-minutes for its 72,256 documents. Python 3.13 takes
+half the time per projection document. The largest documents are small next to T(3,5): the 34 with a last polytope
+of dimension 5 or 6 (at most 1,382 lattice points and 119,345 simplices) take 54 seconds together.
 
 The certificates were also replayed in full by the earlier Julia verifier of the package (src/Verify.jl) on
 2026-10-15/16 in the format they had then (749,892 and 8,229,721 certificates, no failures).

@@ -18,6 +18,11 @@
 #          and not from polyDB (discover.jl --archive; Julia checks its SHA-256).  The shards are then ranges of the
 #          file, a polytope that is in a journal is not tried again with other caps, and JOBS must stay the same
 #          between starts.
+#   TASK   (environment) K: run only shard K of JOBS, in this process, and stop.  This is one task of an array job on a
+#          cluster, for dimensions 8 and 9 (docs/DISCOVERY.md, section 7):
+#              TASK=$K sh discovery/discover_dimensions.sh OUT 192 9
+#          A task does not install packages (run the Pkg.instantiate line once before the job), JOBS must be the same
+#          for all tasks and all starts, and the exit status is 0 only when the shard is finished.
 #
 # Needs Julia >= 1.11 with OSCAR (julia --project=. -e 'using Pkg; Pkg.instantiate()') and a connection to polyDB.
 #
@@ -40,6 +45,16 @@ JOBS=${2:-1}
 [ $# -ge 2 ] && shift 2 || shift
 DIMS=${*:-"1 2 3 4 5 6 7"}
 CAPS=${CAPS:-main3}
+if [ "${TASK+set}" = set ] && [ -z "$TASK" ]; then
+  echo "TASK is set but empty: give the number of the task, as in TASK=7" >&2
+  exit 2
+fi
+TASK=${TASK:-}
+if [ -n "$TASK" ]; then
+  case "$TASK" in *[!0-9]*) echo "TASK must be a number from 1 to JOBS" >&2; exit 2 ;; esac
+  case "$JOBS" in *[!0-9]*) echo "JOBS must be a number" >&2; exit 2 ;; esac
+  if [ "$TASK" -lt 1 ] || [ "$TASK" -gt "$JOBS" ]; then echo "TASK=$TASK is not one of the shards 1 to $JOBS" >&2; exit 2; fi
+fi
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 JULIA=${JULIA:-julia}
 if ! mkdir -p "$TARGET" 2>/dev/null || ! OUT=$(cd "$TARGET" 2>/dev/null && pwd) || [ -z "$OUT" ]; then
@@ -49,7 +64,9 @@ fi
 KEEP_AWAKE=""
 command -v caffeinate >/dev/null 2>&1 && KEEP_AWAKE="caffeinate -i"
 
-"$JULIA" --project="$REPO" -e 'using Pkg; Pkg.instantiate()' || { echo "Pkg.instantiate failed" >&2; exit 2; }
+if [ -z "$TASK" ]; then
+  "$JULIA" --project="$REPO" -e 'using Pkg; Pkg.instantiate()' || { echo "Pkg.instantiate failed" >&2; exit 2; }
+fi
 export QT_SKIP_INSTANTIATE=1
 export QT_DATA="$OUT/ids"            # discover.jl --shard reads $QT_DATA/dim<d>/ids.txt.gz
 
@@ -93,6 +110,7 @@ run_julia() {
   done
 }
 
+UNFINISHED=0
 for d in $DIMS; do
   RUN="$OUT/dim$d"
   mkdir -p "$RUN" || { echo "cannot write to $OUT (is its drive still connected?)" >&2; exit 2; }
@@ -104,11 +122,36 @@ for d in $DIMS; do
   IDS="$OUT/ids/dim$d/ids.txt.gz"
   if [ ! -f "$IDS" ] && [ -f "$REPO/certificates/dim$d/INDEX.tsv.gz" ]; then
     mkdir -p "$OUT/ids/dim$d"
-    gzip -dc "$REPO/certificates/dim$d/INDEX.tsv.gz" | tail -n +2 | cut -f1 | sort | gzip > "$IDS"
+    # written under another name and then renamed, so that tasks that start together never read half a list
+    gzip -dc "$REPO/certificates/dim$d/INDEX.tsv.gz" | tail -n +2 | cut -f1 | sort | gzip > "$IDS.$$.tmp" &&
+      mv "$IDS.$$.tmp" "$IDS"
   fi
   COUNT=0
   [ -f "$IDS" ] && COUNT=$(gzip -dc "$IDS" | grep -c .)
   START=$(date +%s)
+  if [ -n "$TASK" ]; then
+    if [ -z "$ARCHIVE" ] && [ "$COUNT" -eq 0 ]; then
+      echo "no list of identifiers $IDS (and no certificates/dim$d/INDEX.tsv.gz to write it from)" >&2
+      exit 2
+    fi
+    echo "=== dimension $d: shard $TASK of $JOBS, caps $CAPS${ARCHIVE:+, from $ARCHIVE} -> $RUN"
+    if [ -z "$ARCHIVE" ] && [ "$COUNT" -gt $((JOBS * 500000)) ]; then
+      echo "    warning: more than 500,000 polytopes per shard; polyDB may refuse the query (docs/DISCOVERY.md, section 7)"
+    fi
+    JOURNAL="$RUN/journal-shard-$(printf '%04d' "$TASK")-of-$JOBS.jsonl"
+    FINISHED=0
+    run_julia "$RUN/log-shard-$TASK.txt" "$JOURNAL" --dimension "$d" --output "$RUN" --caps "$CAPS" --shard "$TASK/$JOBS" &&
+      FINISHED=1
+    END=$(date +%s)
+    PROVED=0
+    [ -f "$JOURNAL" ] && PROVED=$(grep -c '"decision":"proved_yes"' "$JOURNAL")
+    echo "=== dimension $d, shard $TASK of $JOBS: $(lines "$JOURNAL") lines in the journal, $PROVED proved_yes, $((END - START)) s"
+    if [ "$FINISHED" -eq 0 ]; then
+      echo "    not finished; see the end of $RUN/log-shard-$TASK.txt, and start the same command again to continue"
+      UNFINISHED=1
+    fi
+    continue
+  fi
   if [ "$JOBS" -gt 1 ] && [ "$COUNT" -gt 500 ]; then
     echo "=== dimension $d: $COUNT polytopes in $JOBS shards, caps $CAPS${ARCHIVE:+, from $ARCHIVE} -> $RUN"
     if [ -z "$ARCHIVE" ] && [ "$COUNT" -gt $((JOBS * 500000)) ]; then
@@ -143,5 +186,7 @@ for d in $DIMS; do
   echo "=== dimension $d: $IDS_DONE polytopes in the journal, $PROVED proved_yes, $FINISHED of $PROCESSES process(es) finished, $((END - START)) s"
   if [ "$FINISHED" -lt "$PROCESSES" ]; then
     echo "    not finished; see the end of $RUN/log-*.txt, and start the same command again to continue"
+    UNFINISHED=1
   fi
 done
+exit "$UNFINISHED"

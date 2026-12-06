@@ -48,9 +48,10 @@ preparation, not the search.  The run took 5 hours with 8 processes.
 
 ## The searches that found the 32 certificates with a last polytope of dimension 5 or 6 (2026-09-27 to 2026-10-01)
 
-These 32 certificates were not run again in 2026-12.  The table records the searches of 2026 that found the heights
-they hold; the numbers were put together from the records of those searches, which are not in this repository, and
-every row was checked against the document in `certificates/dim9` (the projections replayed: dimension, hyperplanes,
+These 32 certificates were not run again with the others on 2026-12-04; one of them, F.9D.f15.0585360, was run again
+on 2026-12-05 (docs/DISCOVERY.md, section 0).  The table records the searches of 2026 that found the heights they
+hold; the numbers were put together from the records of those searches, which are not in this repository, and every
+row was checked against the document in `certificates/dim9` (the projections replayed: dimension, hyperplanes,
 lattice points and normalized volume of the last polytope).  The searches are height searches (Section 3.4;
 docs/DISCOVERY.md, section 4), nearly all from a regular unimodular triangulation of the last polytope that is not
 flag; its cubic excess is the excess at the start.
