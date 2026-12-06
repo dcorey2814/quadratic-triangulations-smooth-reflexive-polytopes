@@ -16,7 +16,7 @@
   "references": [
     {
       "authors": "Daniel Corey and Sam Payne",
-      "title": "Quadratic triangulations of smooth reflexive polytopes through dimension nine",
+      "title": "Quadratic triangulations of smooth reflexive polytopes",
       "bib": "preprint, 2026",
       "links": []
     },
@@ -36,7 +36,7 @@
   "webpage": [
     {
       "description": "Code, certificates and their verification",
-      "address": "https://github.com/dcorey2814/quadratic-triangulations-smooth-fano"
+      "address": "https://github.com/dcorey2814/quadratic-triangulations-smooth-reflexive-polytopes"
     }
   ],
   "fields": ["_id", "DIM", "FACETS", "QT_TYPE", "QT_REASON", "STRUCTURAL", "PROJECTION", "DIRECT"],

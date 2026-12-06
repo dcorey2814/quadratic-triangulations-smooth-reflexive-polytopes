@@ -2,7 +2,7 @@
 
 The repository root is the Julia package `QuadraticTriangulations` (`Project.toml`, module
 `src/QuadraticTriangulations.jl`).  Two layers: the projection engine `QuadraticTriangulations.HPPS`
-(`src/projection/`, `docs/PROJECTION.md`) and the portfolio of structural constructions at the top level
+(`src/projection/`, `docs/PROJECTION.md`) and the structural constructions of Section 2.1 at the top level
 (`src/structural/`, `docs/STRUCTURAL.md`).  The package is used to *find* certificates (`discovery/discover.jl`,
 `docs/DISCOVERY.md`); the certificates in `certificates/` are checked by the Python verifier
 (`certificates/verify.py`, `docs/VERIFY.md`).  This page is the programmatic interface.
@@ -36,14 +36,14 @@ report.passed, report.kind, report.message, report.detail
 # a direct certificate from points, heights and (optionally) edges or simplices
 t34 = t34_direct_certificate("transportation/t34/height_search_qt.json", polydb_facets)   # T(3,4)
 QT.verify_direct(t34)                                # Proposition 3.6, exact arithmetic
-QT.terminal_criterion(points, heights; expected_volume=Vol)   # height-only: the winner graph is derived
+QT.terminal_criterion(points, heights; expected_volume=Vol)   # heights only: the minimum height graph is derived
 ```
 
 `QT.verify_certificate(P, cert; terminal_check=:criterion|:oscar|:both)` replays a projection
-certificate; the default checks the terminal with the criterion, `:oscar` with
+certificate; the default checks the last polytope with the criterion (Proposition 3.6), `:oscar` with
 `subdivision_of_points` + `minimal_nonfaces`, `:both` with both.
 
-## One polytope (structural portfolio)
+## One polytope (structural constructions)
 
 ```julia
 using QuadraticTriangulations
@@ -69,7 +69,7 @@ r = prove(P; identifier="cube-4")
 verify_certificate(P, r.certificate)
 ```
 
-The engine's `prove` and the portfolio's `prove` are different functions with
+The engine's `prove` and the structural `prove` are different functions with
 different certificate types; import one or the other unqualified, or qualify
 (`QuadraticTriangulations.HPPS.prove`).
 
@@ -100,10 +100,8 @@ passed independent replay.
 `max_combinations` limits the number of rank-sized row subsets in one
 arrangement-integrality audit.  Set it to `nothing` for no package-level cap.
 
-Use `terminal_dimension=1` for the first pass over the smooth-reflexive
-dimension-7 corpus.  Re-run its 16 exceptions with `terminal_dimension=3`,
-which exposes the carrier-SAT method before the search continues to lower
-dimensions.  `sat_fallback` controls this method; every run is recorded in
+`terminal_dimension` and `max_lattice_points` bound the last polytope of a sequence of projections.
+`sat_fallback` turns the Boolean satisfiability search on the last polytope on or off; every run is recorded in
 `result.statistics.sat_runs`.
 
 Set `facet_matroid_normalizations=true` to add nonvertex determinant-one
@@ -115,28 +113,20 @@ fundamental-cycle coordinates. `max_facet_matroid_bases` prefers bases with
 more admissible coordinates and then smaller predicted comparison-wall
 arrangements. `max_facet_basis_combinations` bounds the exact row-basis
 enumeration; either cap may be `nothing`. The global `max_search_nodes` budget
-is apportioned across the retained normalization portfolio, with unused nodes
+is apportioned across the retained changes of coordinates, with unused nodes
 rolling forward to later candidates.
 
 ### `carrier_sat_triangulation`
 
 ```julia
 state = QuadraticTriangulations.ProjectionState(P, Vector{Vector{Int}}())
-outcome = carrier_sat_triangulation(
-  state; max_rounds=500, neighborhood=:support, timeout_seconds=60,
-)
+outcome = carrier_sat_triangulation(state; max_rounds=500, timeout_seconds=60)
 ```
 
-Pass `seed_edges=E` to use an explicit complete carrier selection, or
-`seed_heights=h` to derive it from degree-two height minima. Neither option
-restricts later repairs to a feature space. When the
-seed is known to be coherent and no carried walls are present,
-`coherent_seed=true` skips materializing all of `3A` and initializes the local
-neighborhood by streaming duplicate cubic carriers only.
-
-Returns `(certificate, statistics)`.  This lower-level entry point is useful
-for studying the SAT method directly.  `prove` invokes it automatically when
-the standard terminal construction is unsuccessful.
+The Boolean satisfiability search on one polytope with its hyperplanes (docs/PROJECTION.md): it looks for a
+3-consistent graph compatible with the hyperplanes that a height function realizes, and returns
+`(certificate, statistics)`. `seed_heights=h` starts from the minimum height graph of `h`. `prove` calls it when the
+other methods for the last polytope fail.
 
 ### `verify_certificate` (engine)
 
@@ -144,7 +134,7 @@ the standard terminal construction is unsuccessful.
 verify_certificate(P, certificate; max_combinations=nothing, terminal_check=:criterion)
 ```
 
-Recomputes every state and every terminal property.  Returns a
+Recomputes every projected polytope and every property of the last one.  Returns a
 `VerificationReport`; inspect `report.passed` and `report.message`.
 
 ## A staged dimension run
@@ -166,14 +156,14 @@ options, identifiers=Set(...))`.
 ```julia
 outcome = discover(facets; identifier="F.9D.f13.0000221", dimension=9, stages=2)  # structural, then the projection search
 outcome.status, outcome.kind, outcome.certificate
-outcome = discover(facets; identifier, dimension=9)                                  # + metric seeds on the lowest states (stage 3)
-outcome = discover(facets; identifier, dimension=9, hard_directory="hard")            # + qtn problem files (stage 4)
+outcome = discover(facets; identifier, dimension=9)                                  # + random heights on the lowest projected polytopes (stage 3)
+outcome = discover(facets; identifier, dimension=9, hard_directory="hard")            # + problem files for the height search (stage 4)
 certificate = finish_qtn("hard/ID.state1.qtn_problem.json", "run/BEST_SCORE0.candidate.json.gz")
 row = ledger_row(certificate, "ID.hpps.json.gz")   # a row of the ledger written by discover.jl --ledger
 ```
 
-`DEFAULT_PROJECTION_OPTIONS` are the paper's caps and the full terminal battery; `reproduce(facets,
-ledger_row)` replays a recorded normalization and chain and searches only the terminal again.
+`DEFAULT_PROJECTION_OPTIONS` are the bounds of the paper and all methods for the last polytope; `reproduce(facets,
+ledger_row)` replays a recorded change of coordinates and sequence of projections and searches only the last polytope again.
 
 ## Input
 

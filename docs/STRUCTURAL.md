@@ -1,12 +1,13 @@
-# Structural certificates (the portfolio layer)
+# Structural certificates (Section 2.1)
 
 The top level of `QuadraticTriangulations` (`src/structural/`) proves existence by *constructions*:
 a structural certificate is a proof tree whose nodes are recognized constructions (type A, interval
-and Cartesian products, unit chimneys, unimodular-simplex fibers) and whose leaves are terminals,
+and Cartesian products, unit chimneys, unimodular-simplex fibers) and whose leaves are lattice intervals and polygons,
 smaller smooth reflexive polytopes cited below the dimension cutoff, or projection certificates
 (`docs/PROJECTION.md`).  Replay reruns each recognizer on the stored facets and requires it to produce
 exactly the stored children (`src/structural/Verification.jl`).  This page
-states the mathematical contract of each construction.
+states the mathematical contract of each construction; HPPS is Haase–Paffenholz–Piechnik–Santos, [14] in the
+paper.
 
 Throughout, a *quadratic triangulation* means a regular unimodular flag
 triangulation of the full lattice-point configuration.  Certificates prove
@@ -42,8 +43,8 @@ Theorem 2.8 lifts the certified base triangulation.
 
 The noncoordinate recognizer enumerates the complete finite candidate set
 from an independent normal basis: columns of its inverse and differences of
-two columns.  The accepted dimension-eight method permits one such first
-step, followed by coordinate chimneys.
+two columns.  At most one such step is used, as the first step,
+followed by chimneys along coordinates.
 
 ## Unimodular-simplex fibers
 
@@ -54,7 +55,7 @@ redundancy is proved first by an exact nonnegative Farkas combination of side
 normals; Oscar vertex enumeration is a completeness fallback.  Reversing the
 `r` unit-chimney eliminations applies HPPS Theorem 2.8.
 
-## Terminal theorems
+## Leaves
 
 - An integral interval has its unit path.
 - A unimodular triangle is already a flag simplex.
@@ -69,8 +70,8 @@ the node itself must have dimension at most `d-1`.  Consequently the target
 dimension is never proved by invoking the result that the computation is
 intended to establish.
 
-The polytope T(3,4) = F.6D.2616 has no usable projection (none of its 87 admissible directions passes the test of
-Section 2.2) and is not handled by the portfolio: its certificate is a direct one, found by the height search
+The polytope T(3,4) = F.6D.2616 has no usable projection (none of its 87 directions satisfying Proposition 2.2 passes the test of
+Section 2.2) and is not handled by the constructions: its certificate is a direct one, found by the height search
 (`transportation/t34`, `docs/T34.md`).
 
 The final item is deliberately explicit in the JSON certificate.  It is an
@@ -80,20 +81,20 @@ external computational-theorem dependency, not a hidden software assumption.
 
 When no construction applies, the node `hpps_dlfmr_fallback` carries a projection certificate
 (the `.hpps.json.gz` sidecar), replayed by `HPPS.verify_certificate` (`docs/PROJECTION.md`): every
-projection is lattice-surjective, its pushed-forward wall arrangement has only lattice vertices,
-and its terminal triangulation passes the criterion, including wall compatibility.  If direct
-terminal constructions fail, the DLFMR carrier-SAT search (`docs/SAT.md`) proposes a graph; the
-same exact check must still pass.
+projection is lattice-surjective, its subdivision Σ′ has only lattice vertices,
+and the triangulation of its last polytope passes the checks of Proposition 3.6, including compatibility with the
+hyperplanes.  The triangulation of the last polytope may come from any of the methods of `docs/PROJECTION.md`; the
+same exact check must pass.
 
 ## Where things are (`src/structural/`, `src/`)
 
 | responsibility | source |
 |---|---|
 | exact facet-row representation and delayed Oscar conversion | `FacetSystems.jl` |
-| intervals, polygons and known-base terminals | `Terminals.jl` |
+| intervals, polygons and smooth reflexive polytopes of smaller dimension as leaves | `Terminals.jl` |
 | complete type-`A` network-matrix recognition | `TypeA.jl` |
 | products, chimneys, directions and simplex fibers | `Recognizers.jl` |
-| ordered portfolio and the HPPS/DLFMR fallback | `Search.jl` |
+| the order of the constructions and the fallback to projection | `Search.jl` |
 | independent method-specific replay | `Verification.jl` |
 | proof-tree JSON | `IO.jl` |
 | verified compressed-archive streaming and resumable runs | `Archive.jl` |

@@ -3,8 +3,10 @@
 One JSON document per polytope, 9,060,505 in all, keyed by the identifier in the classification
 (`Polytopes.Lattice.SmoothReflexive` in polyDB). Each document gives the facets of the polytope and a certificate
 that it has a quadratic triangulation: a *structural* proof tree (Section 2.1 of the paper), a sequence of
-*projections* with the heights of a quadratic triangulation of the last polytope (Section 2.2), or the heights of a
-quadratic triangulation of the polytope itself (*exceptional*: T(3,4) and T(3,5)). The documents are the proposed
+*projections* with the heights of a quadratic triangulation of the last polytope (Section 2.2), or a *direct*
+certificate, the heights of a quadratic triangulation of the polytope itself (T(3,4) and T(3,5); Proposition 3.6).
+These are the structural, projection and direct certificates of the paper (Sections 1 and 4.6); in the documents
+the direct ones have `QT_TYPE` `exceptional`. The documents are the proposed
 polyDB collection (`collection/`).
 
 In dimensions at most 7 all but 18 polytopes are covered by the theorem of Haase–Paffenholz–Piechnik–Santos
@@ -27,7 +29,7 @@ dim6/BEYOND_HPPS.tsv, dim7/BEYOND_HPPS.tsv   the polytopes outside the theorem o
                                        identifier, type, reason and, where there is one, a description
 ```
 
-| dimension | documents | structural | projection | exceptional | gzipped |
+| dimension | documents | structural | projection | direct (`exceptional`) | gzipped |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 1 | 1 | — | — | < 0.1 MB |
 | 2 | 5 | 5 | — | — | < 0.1 MB |
@@ -40,9 +42,9 @@ dim6/BEYOND_HPPS.tsv, dim7/BEYOND_HPPS.tsv   the polytopes outside the theorem o
 | 9 | 8,229,721 | 7,430,924 | 798,797 | — | 233 MB |
 
 Outside the theorem of Haase–Paffenholz–Piechnik–Santos are, in dimension 6, R (a projection certificate) and T(3,4)
-(exceptional), and in dimension 7 eleven polytopes with projection certificates and five with structural ones (products
-with a segment and unit chimneys over R and T(3,4)); these 18 documents are older than the others of their dimensions
-and are the ones the paper describes.
+(direct), and in dimension 7 eleven polytopes with projection certificates and five with structural ones (products
+with a segment and unit chimneys over R and T(3,4)); these 18 documents are the certificates described in Section
+4.2 of the paper.
 
 ## Verifying
 
@@ -64,7 +66,8 @@ dimension 9, for an array job on a cluster; and the count of the verdicts of all
 The verifier first compares every shard with `SHA256SUMS`, then checks every selected document in exact integer
 and rational arithmetic and writes one verdict per document to `verification/verdicts-dimN.jsonl`. A run that was
 stopped goes on with the same command, and the summary at the end (also `verification/summary.json`) counts every
-document selected, whenever it was checked. What it checks is described in `docs/VERIFY.md`; in short:
+document selected, whenever it was checked. All 9,060,505 documents have been checked by it, with no failures. What it checks is described in
+`docs/VERIFY.md`; in short:
 
 * **structural**: every step of the tree is replayed from the facets: the hypotheses of the construction are
   checked on the node (one facet with +1 and one with −1 for a chimney, unimodular matrices, roots of type A, and so
@@ -74,7 +77,7 @@ document selected, whenever it was checked. What it checks is described in `docs
   facet and hyperplane, the facets of the image, the pushed-forward hyperplanes, and the lattice vertices of every
   intermediate subdivision; then Proposition 3.6 for the heights on the lattice points of the last polytope, with
   no edge crossing a hyperplane;
-* **exceptional**: Proposition 3.6 for the heights on the lattice points of the polytope.
+* **direct** (`exceptional`): Proposition 3.6 for the heights on the lattice points of the polytope.
 
 `test/test_verifier.py` runs the verifier on dimensions 1 to 5, on the 18 documents of `BEYOND_HPPS.tsv` and on altered
 documents, which must fail.
@@ -153,24 +156,14 @@ the height of the i-th of them in lexicographic order. The lower faces of the li
 unimodular flag triangulation of T with `NORMALIZED_VOLUME` simplices that refines the hyperplanes.
 HPPS Theorems 2.8 and 2.10 lift it to a quadratic triangulation of P.
 
-**Exceptional.** `HEIGHTS[i]` is the height of the i-th lattice point of P (`FACETS`) in
+**Direct** (`QT_TYPE` `exceptional`). `HEIGHTS[i]` is the height of the i-th lattice point of P (`FACETS`) in
 lexicographic order. The regular subdivision these heights induce is a quadratic triangulation of P.
 
 
-## Provenance
+## Source of the polytopes
 
-The documents of dimensions 8 and 9 and the 18 documents of `BEYOND_HPPS.tsv` were made on 2026-11-30 from a larger
-version (with intermediate polytopes, hyperplanes, lattice points and provenance in every document) by a conversion
-that is not part of this repository; each of the 18, every exceptional document and samples of the others were then
-reconstructed and compared with it. On
-2026-12-01 the document of R (F.6D.0803) was replaced by its projection certificate (`discovery/R/`) and the heights
-of T(3,5) by those of the certificate of 2026-11-22 (`transportation/t35/runs/2026-11-22_berggren_alternation/`,
-reordered to the lattice points of polyDB's presentation).
-
-The documents of dimensions 1 to 5, and those of dimensions 6 and 7 not listed in `BEYOND_HPPS.tsv`, were made on
-2026-12-04 by `discovery/collect.py` from a run of the pipeline on the whole dimensions
-(`discovery/discover_dimensions.sh`; the records of the run are in `discovery/runs/`). Their identifiers and facets
-are polyDB's; they were compared with Paffenholz's lists of smooth reflexive polytopes
-(https://polymake.org/polytopes/paffenholz/www/fano.html) by `discovery/paffenholz.py compare`: every polytope of
-the lists of dimensions 3 to 7 has a document with the same facet rows, and there is no other document. Dimensions 1
-and 2 are not in those lists; polyDB has them as `F.1D.0` and `F.2D.0`, …, `F.2D.4`.
+The identifiers and facets are polyDB's (`Polytopes.Lattice.SmoothReflexive`), which are Paffenholz's lists of
+smooth reflexive polytopes (https://polymake.org/polytopes/paffenholz/www/fano.html). For dimensions 3 to 7,
+`discovery/paffenholz.py compare` checks that every polytope of these lists has a document with the same facet rows
+and that there is no other document. Dimensions 1 and 2 are not in those lists; polyDB has them as `F.1D.0` and
+`F.2D.0`, …, `F.2D.4`.

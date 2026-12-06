@@ -154,7 +154,8 @@ def pipeline_part(d, folder, run):
         for v in S["projection"].values():
             found.update(v["terminal_found_by"])
         L += ["The quadratic triangulation of the last polytope was found in this run by: "
-              + ", ".join("`%s` %s" % (a, num(b)) for a, b in found.most_common()) + ".", ""]
+              + ", ".join("%s %s" % (METHOD_NAMES.get(a, a), num(b)) for a, b in found.most_common())
+              + " (docs/DISCOVERY.md, section 2).", ""]
     if S["left_open"]:
         beyond = {}
         f = ROOT / "certificates" / ("dim%d" % d) / "BEYOND_HPPS.tsv"
@@ -165,10 +166,15 @@ def pipeline_part(d, folder, run):
         L += textwrap.wrap("Not proved with these caps: " + ", ".join(
             "`%s`" % i + (" (%s)" % beyond[i] if i in beyond else "")
             for i in S["left_open"][:40]) + (" ..." if len(S["left_open"]) > 40 else "") + "."
-            + ("  In brackets: the certificate in the document of the polytope, which is older than the run "
+            + ("  In brackets: the certificate in the document of the polytope, which is the one described in the paper "
                "(`certificates/dim%d/BEYOND_HPPS.tsv`)." % d if any(i in beyond for i in S["left_open"][:40]) else ""),
             116, break_on_hyphens=False) + [""]
     return S, L
+
+
+METHOD_NAMES = {"dlfmr_carrier_sat": "the Boolean search", "deterministic_height_recipe": "a height function of the form (3.4)",
+                "oscar_regular_triangulation": "one regular triangulation (OSCAR)", "integral_interval": "a lattice interval",
+                "qtn_height_search": "the height search"}
 
 
 def certificates_part(d):
@@ -187,8 +193,8 @@ def certificates_part(d):
                                      (r, n) for r, n in reasons.items() if r == "direct certificate"]))])
     L = ["## The pipeline", ""] + textwrap.wrap(
         "The certificates of this dimension were not made by one run of `discovery/discover_dimensions.sh`: they come "
-        "from the runs that docs/DISCOVERY.md describes in its sections 1 to 4, with the counts and the times of each "
-        "stage, and were rewritten as its section 8 describes.  No table of a run, one line per polytope, is kept "
+        "from the stages that docs/DISCOVERY.md describes in its sections 1 to 4, with the counts and the times of each "
+        "stage, and with the methods of its section 8 (Table 2 of the paper).  No table of a run, one line per polytope, is kept "
         "here; the construction of every polytope is in its document.  Section 7 there says how to run the pipeline "
         "on the whole dimension again and what that costs.  The counts below are those of `certificates/dim%d`." % d,
         116) + ["", "| certificate | polytopes |", "|---|---:|"]
@@ -217,7 +223,7 @@ def terminals_part(d, folder, terminals, machine=None, selection=None, options=N
         S["selection"] = selection
     command = "python3 discovery/rerun_terminals.py --dims %d%s --out DIR%s" % (
         d, " --ids-file IDS" if selection else "", " " + options if options else "")
-    L = ["## The terminal searches", ""] + textwrap.wrap(
+    L = ["## The searches on the last polytopes", ""] + textwrap.wrap(
         "`%s`: for %s the recorded projections are replayed; then the default starting height of Lemma 3.7, and when "
         "its minimum height graph is not a quadratic triangulation the height search (Algorithm 3.8) from it.  Every "
         "result is checked by Proposition 3.6." % (command, selection or "every projection certificate"),
@@ -305,8 +311,8 @@ def main(argv=None):
         C = None
         if P is None:                 # no table of a run: the counts of the certificates take the place of the pipeline
             C, LP = certificates_part(d)
-            head = ["# Dimension %d: the certificates and a run of the terminal searches" % d, ""] + textwrap.wrap(
-                "%s smooth reflexive polytopes.  The terminal searches below were run on %s%s; they are randomized, so "
+            head = ["# Dimension %d: the certificates and a run of the searches on the last polytopes" % d, ""] + textwrap.wrap(
+                "%s smooth reflexive polytopes.  The searches on the last polytopes below were run on %s%s; they are randomized, so "
                 "another run can give other numbers of moves and other times."
                 % (num(POLYTOPES[d]), a.date, " on " + (a.terminals_machine or a.machine)
                    if (a.terminals_machine or a.machine) else ""), 116) + [""]
@@ -322,7 +328,7 @@ def main(argv=None):
             files.append("| `discover.tsv.gz` | the pipeline, one line per polytope: decision, construction, seconds, and for a projection "
                          "the coordinates, the number of projections, the last polytope and the states searched |")
         if T is not None:
-            files.append("| `terminals.jsonl.gz` | the terminal searches, one line per projection certificate: method, cubic excess of the "
+            files.append("| `terminals.jsonl.gz` | the searches on the last polytopes, one line per projection certificate: method, cubic excess of the "
                          "default starting height%s, moves, seconds |" % (" (where it was recorded)" if C is not None else ""))
         files += ["| `%s` | the table of the section \"%s\" |" % (name, title) for name, title in extra]
         files += ["| `summary.json` | the numbers of the first sections |" if extra else

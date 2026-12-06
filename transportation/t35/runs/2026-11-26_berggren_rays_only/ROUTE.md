@@ -1,19 +1,19 @@
 # The route of this run
 
-Start: Berggren's framing triangulation (recorded source priority) with a realizing height (qtflag realize); cubic excess 11,949. Seed 1, 8 ray workers, 8,000 iterations per worker and round.
+Start: Berggren's framing triangulation (recorded source priority) with a realizing height (`search_on_pairs realize`); cubic excess 11,949. Seed 1, 8 ray workers, 8,000 iterations per worker and round.
 
 ## 1. Phases
 
-| phase | method | excess | rounds / steps | fibres changed | cubic fibres changed | wall time |
+| phase | method | excess | rounds / steps | fibers changed | cubic fibers changed | wall time |
 |---:|---|---|---:|---:|---:|---:|
 | 1 | rays | 11,949 → 1,137 | 35 rounds | 87,134 | 3,170,131 | 640 min |
 | 2 | rays + LP recentering | 1,137 → 0 | 24 rounds | 45,814 | 1,685,363 | 493 min |
 
-*Fibres changed*: degree-two fibres whose selected pair differs between the state at the start and at the end (for a ray phase, summed over its rounds). *Cubic fibres changed*: cubic fibres whose sets of standard monomials differ (exact).
+*Fibers changed*: degree-two fibers whose selected pair differs between the state at the start and at the end (for a ray phase, summed over its rounds). *Cubic fibers changed*: cubic fibers whose sets of standard monomials differ (exact).
 
 ## 2. Ray rounds
 
-| phase.round | excess | LP recentering | best of each worker | winner | fibres changed | cubic fibres changed | min |
+| phase.round | excess | LP recentering | best of each worker | winner | fibers changed | cubic fibers changed | min |
 |---|---|---|---|---:|---:|---:|---:|
 | 1.1 | 11,949 → 4,277 | – | 4524, 4708, 4473, 4472, 4473, 4277, 4768, 4619 | 5 | 9,008 | 281,611 | 10 |
 | 1.2 | 4,277 → 3,234 | – | 3234, 3792, 3527, 3921, 3406, 3359, 3853, 3606 | 0 | 5,064 | 172,272 | 14 |
@@ -77,9 +77,9 @@ Start: Berggren's framing triangulation (recorded source priority) with a realiz
 
 ## 3. The ray search: what one decrease of the excess costs
 
-All workers of all rounds. A *decrease* is a new lowest excess of a worker. *Cones entered* counts the cones the height was moved into since the previous decrease (moves to equal or higher excess included); *rays tried* the directions followed from those cones; *cones evaluated* the cones whose excess was computed along those rays; *fibres* the degree-two fibres whose selection differs between the two successive best graphs; *path* the selections changed along the way, move by move; *cubic fibres* those whose number of standard monomials differs between the two graphs (a lower bound for the cubic fibres that differ).
+All workers of all rounds. A *decrease* is a new lowest excess of a worker. *Cones entered* counts the cones the height was moved into since the previous decrease (moves to equal or higher excess included); *rays tried* the directions followed from those cones; *cones evaluated* the cones whose excess was computed along those rays; *fibers* the degree-two fibers whose selection differs between the two successive best graphs; *path* the selections changed along the way, move by move; *cubic fibers* those whose number of standard monomials differs between the two graphs (a lower bound for the cubic fibers that differ).
 
-| excess before | decreases | mean drop | cones entered (median / 90 % / max) | rays tried (median / 90 %) | cones evaluated (median) | fibres (median / max) | path (median) | cubic fibres (median) | coordinates in the last ray (median) | cones along the last ray (median) |
+| excess before | decreases | mean drop | cones entered (median / 90 % / max) | rays tried (median / 90 %) | cones evaluated (median) | fibers (median / max) | path (median) | cubic fibers (median) | coordinates in the last ray (median) | cones along the last ray (median) |
 |---|---:|---:|---|---|---:|---|---:|---:|---:|---:|
 | > 8,000 | 8,036 | 3.93 | 1 / 2 / 13 | 5 / 19 | 320 | 5 / 104 | 5 | 5 | 1 | 4 |
 | 4,001 – 8,000 | 15,392 | 1.94 | 2 / 10 / 847 | 58 / 503 | 3,638 | 6 / 1,303 | 6 | 4 | 1 | 3 |
@@ -106,13 +106,13 @@ Totals: 3,739,219 iterations, 3,739,219 moves into another cone (3,267,203 to eq
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 85 % | 4 % | 3 % | 2 % | 1 % | 1 % | 1 % | 1 % | 2 % | 1 % | 0 % |
 
-**Degree-two fibres whose selection changes in one move**
+**Degree-two fibers whose selection changes in one move**
 
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9–16 | 17–32 | 33–64 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 84 % | 4 % | 3 % | 2 % | 1 % | 1 % | 1 % | 1 % | 2 % | 1 % | 0 % |
 
-## 4. Algorithm 3.10, phase by phase
+## 4. Algorithm 3.11, phase by phase
 
 ## 5. When recentering happened
 

@@ -3,43 +3,37 @@
 The loop below has six internal steps, Q1-Q6; they correspond to the steps of Algorithm 3.11 as follows.
 
     Q1  h = h0.
-    Q2  if e(G_h) = 0 go to Q6.                                                        (P4, first half)
+    Q2  if e(G_h) = 0 go to Q6.                                                        (P5, first half)
     Q3  move the auxiliary graph: Algorithm 3.9 (`nearby.nearby_search`) applied to G' and G_h.     (P1)
-    Q4  proposals: G_h with the selections of G' adopted on a union of connected components of
-        B(G', G_h) (Lemma 3.10), and SAT proposals of changes in a few quadratic fibres that lower the
-        cubic excess (`blocksat.block_sat`, the further SAT search of Section 4.4); proposals with m > 0
-        or e >= e(G_h) are dropped.                                                     (P2)
+    Q4  proposals: G_h with the standard monomials of G' adopted on a union of connected components of
+        B(G', G_h) (Lemma 3.10), and SAT proposals of changes in a few quadratic fibers that lower the
+        cubic excess (`blocksat.block_sat`); proposals with m > 0 or e >= e(G_h) are dropped.   (P2, P3)
     Q5  for each proposal decide realizability exactly (`gate.gate`: a height satisfying (3.2), or a
-        dependence (3.5)); the first one with a height h' replaces h (recentred) and the run returns to Q2;
-        if none has one, return h; the caller (src/height_search) then runs Algorithm 3.8.    (P2, P3)
-    Q6  check Proposition 3.6 for G_h and h (`certify.certify`); return the certificate.   (P4)
+        dependence (3.5)); the first one with a height h' replaces h (recentered) and the run returns to Q2;
+        if none has one, return h; the caller (src/height_search) then runs Algorithm 3.8.  (P2, P3; P4)
+    Q6  check Proposition 3.6 for G_h and h (`certify.certify`); return the certificate.   (P5)
 
-How this differs from version 1's `endgame` (the September 2026 program qtflag (not included)), which implemented Q4-Q5 only:
+Details:
 
-  * Q3 is inside the loop: the auxiliary graph is moved towards every new G_h (version 1 kept one fixed donor;
-    the refresh lived in the September 2026 driver (not included)).  If no auxiliary graph is supplied, one is made from G_h by
-    `repair.flag_find` and then passed through Algorithm 3.9.
-  * Q4 tests the individual components first and then their unions (the paper's order; version 1 tried the
-    full union first and then adopted single components cumulatively, so most unions were never tested).
-    The first union tested is that of the components that have a height individually; if it has none, the
-    best single component is adopted.  When no single component has a height, the full union and then the
-    unions by increasing size are tested, up to `union_cap`.
-    By Lemma 3.10 the excess of a union is e(G_h) minus the sum of its components' gains, so unions are ranked
-    and filtered without recounting; a recount still confirms every accepted graph.
-  * Imposed hyperplanes: G_h0 and F must select no crossing pair, no proposal may, and the gate refuses one
-    that does (version 1 ignored the walls and could return heights whose graph crosses them).
-  * Exact dependences (3.5) are kept as patterns: a later proposal containing a refuted pattern is dropped
-    without a linear programme, and the fibres a dependence names are released in the following joint
-    repairs (version 1 used dependences only as SAT clauses).
-  * Q6 is part of the run.
-  * Q5's third outcome: when the gate can neither produce a height nor an exact dependence within its limits
-    the proposal is set aside and counted (`inconclusive`); the summary says so, since Algorithm 3.11 as stated
-    assumes an exact decision.
+  * If no auxiliary graph is supplied, one is made from G_h by `repair.flag_find` and then passed through
+    Algorithm 3.9.
+  * Q4 tests the individual components first and then their unions.  The first union tested is that of the
+    components that are realized individually; if it is not realized, the best single component is adopted.
+    When no single component is realized, the full union and then the unions by increasing size are tested, up
+    to `union_cap`.  By Lemma 3.10 the excess of a union is e(G_h) minus the sum of its components' gains, so
+    unions are ranked and filtered without recounting; a recount still confirms every accepted graph.
+  * Hyperplanes of the subdivision: G_h0 and G' must contain no edge crossing them, no proposal may, and the gate
+    refuses one that does.
+  * Exact dependences (3.5) are kept: a later proposal containing a refuted pattern is dropped without a linear
+    program, and the fibers a dependence names are released in the following SAT proposals.
+  * When the gate can neither produce a height nor an exact dependence within its limits, the proposal is set
+    aside and counted (`inconclusive`); the summary says so, since Algorithm 3.11 as stated assumes an exact
+    decision.
 
-After every accepted step the height is re-centred in its cone (Section 3.4), which keeps the heights small and
-makes "pairs of small height" meaningful for the next domains.  This is not part of Algorithm 3.11;
-`recentre_heights=False` (`--no-recentre`) runs the algorithm without it (on four-dimensional terminals of a
-few hundred points the re-centring LP is about four fifths of the run time).
+After every accepted step the height is recentered in its cone (Section 3.4), which keeps the heights small and
+makes "monomials of small height" meaningful for the next domains.  `recentre_heights=False` (`--no-recentre`)
+runs the algorithm without it (on four-dimensional polytopes of a few hundred points the recentering LP is about
+four fifths of the run time).
 """
 from __future__ import annotations
 
@@ -61,11 +55,11 @@ from .repair import flag_find
 
 __all__ = ["search_on_pairs", "DEFAULT_SCHEDULE"]
 
-# the "fixed finite set" of joint-repair domains of Q4 (the schedule of version 1)
+# the fixed finite set of domains of the SAT proposals of Q4 (step P3)
 DEFAULT_SCHEDULE = [
     dict(dups="all", topk=12, lcap=300.0, ring=0),
     dict(block="each", topk=12, lcap=300.0, ring=0),
-    dict(dups="all", topk=12, lcap=300.0, ring=1),            # added 2026-11-22: at excess 5 on T(3,5) the entries with ring 0 have no solution
+    dict(dups="all", topk=12, lcap=300.0, ring=1),            # at excess 5 on T(3,5) the entries with ring 0 have no solution
     dict(dups="each", topk=20, lcap=1000.0, ring=0, touch=True, allow_partial=True, min_fix=1),
     dict(dups="all", topk=12, lcap=300.0, ring=0, touch=True),
     dict(dups="all", topk=20, lcap=1000.0, ring=0, touch=True, allow_partial=True, min_fix=1),

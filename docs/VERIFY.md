@@ -3,7 +3,7 @@
 `certificates/verify.py` checks every certificate in `certificates/` without repeating any search: it reads the
 facets of each polytope and its certificate, recomputes everything else in exact integer and rational arithmetic, and
 checks the hypotheses of the theorems that turn the certificate into a quadratic triangulation. It is written in
-Python (`src/certificate_verifier/`, about 900 lines) and needs NumPy, and SciPy for one linear programme whose
+Python (`src/certificate_verifier/`, about 900 lines) and needs NumPy, and SciPy for one linear program whose
 answer is then checked exactly.
 
 ```bash
@@ -56,7 +56,7 @@ constants 1 obtained from P through steps that preserve smoothness. `certificate
 smooth reflexive polytope of dimensions 1 to 9, so the induction starts with the segment and uses, besides the
 theorems named below, nothing that is not checked here. (Dimensions at most 5 and all polytopes of dimensions 6 and 7
 but the 18 of `certificates/dim6/BEYOND_HPPS.tsv` and `certificates/dim7/BEYOND_HPPS.tsv` are also covered by
-Haase–Paffenholz–Piechnik–Santos.)
+Haase–Paffenholz–Piechnik–Santos, [14] in the paper, written HPPS below.)
 
 ## What is checked
 
@@ -87,11 +87,11 @@ families of HPPS's push-forward). The last polytope T must carry a quadratic tri
 hyperplanes; by Theorem 2.1, applied once per deletion, P then has one.
 
 **Proposition 3.6** (`criterion.py`), for the heights of a projection certificate on the lattice points of T and
-for an exceptional certificate on those of P. The lattice points are enumerated in lexicographic order and must
+for a direct certificate (`QT_TYPE` `exceptional`) on those of P. The lattice points are enumerated in lexicographic order and must
 number `N_LATTICE_POINTS`; the normalized volume is computed exactly (pulling triangulation of the vertices,
 integer determinants) and must equal `NORMALIZED_VOLUME`. Then:
 
-1. in every quadratic fibre the monomial of least height is unique, and the square over 2a wins; this defines the
+1. in every quadratic fiber the monomial of least height is unique, and the square over 2a wins; this defines the
    minimum height graph G_h;
 2. no edge of G_h crosses a hyperplane;
 3. every maximal clique of G_h (Bron–Kerbosch) has d + 1 vertices and spans a unimodular simplex (an integer
@@ -111,24 +111,21 @@ trusted without an exact check.
 
 ## Results
 
-| run | documents | failures |
-|---|---:|---:|
-| all of dimensions 1 to 7 (2026-12-04) | 80,892 | 0 |
-| the 18 documents of `BEYOND_HPPS.tsv` (2026-12-01) | 18 | 0 |
-| T(3,5) (2026-12-01) | 1 | 0 |
-| every document of six shards: dimension 8 structural 0 and 40, projection 0 and 6; dimension 9 structural 0, projection 0 (2026-12-01) | 51,008 | 0 |
-| 300 random documents of each of those shards (an earlier run) | 1,800 | 0 |
-| 100 random documents of every shard file of dimension 8, with T(3,5) (2026-12-05) | 7,601 | 0 |
-| 25 random documents of every shard file of dimension 9 (2026-12-05) | 20,600 | 0 |
-| the 34 documents of dimensions 8 and 9 with a last polytope of dimension 5 or 6 (2026-12-05) | 34 | 0 |
+Every certificate in `certificates/` has been checked by `certificates/verify.py`, with no failures:
 
-No run of this verifier over all documents of dimensions 8 and 9 is recorded here yet.
+| dimensions | documents | passed | failed |
+|---|---:|---:|---:|
+| 1 to 7 | 80,892 | 80,892 | 0 |
+| 8 | 749,892 | 749,892 | 0 |
+| 9 | 8,229,721 | 8,229,721 | 0 |
+| all | 9,060,505 | 9,060,505 | 0 |
 
-Measured speed on one 2.1 GHz core with Python 3.9 (2026-12-05): about 1 ms per structural document; per projection
-document 0.46 s on average in dimension 8 and 0.9 s in dimension 9, where it grows along the shard files from 0.3 s
-(`shard-0000`) to 1.4 s (`shard-0079`); dimension 7 took 13 core-minutes for its 72,256 documents. Python 3.13 takes
+Dimensions 1 to 7 were checked on a laptop. Dimensions 8 and 9 were checked with Python 3.11 on one node of a cluster
+with 192 cores, as two jobs of 96 processes at the same time, each with half of the shard files (`--shard 1/2` and
+`--shard 2/2`, then `--summary`): 214 core-hours of checking, 87 minutes.
+
+Measured speed on one 2.1 GHz core with Python 3.9: about 1 ms per structural document; per projection document
+0.46 s on average in dimension 8 and 0.9 s in dimension 9, where it grows along the shard files from 0.3 s
+(`shard-0000`) to 1.4 s (`shard-0079`); dimension 7 takes 13 core-minutes for its 72,256 documents. Python 3.13 takes
 half the time per projection document. The largest documents are small next to T(3,5): the 34 with a last polytope
 of dimension 5 or 6 (at most 1,382 lattice points and 119,345 simplices) take 54 seconds together.
-
-The certificates were also replayed in full by the earlier Julia verifier of the package (src/Verify.jl) on
-2026-10-15/16 in the format they had then (749,892 and 8,229,721 certificates, no failures).

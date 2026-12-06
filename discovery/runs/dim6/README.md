@@ -28,13 +28,13 @@ Julia 1.12.6, OSCAR 1.8.2, Polymake.jl 0.13.13; 6 processes side by side.
 | 2 | 73 | input 73 | 4 | 19, 36 | 3, 8 | 5, 5 | 104.085 | 148.526 | 198.6 | 7,951 |
 | 3 | 541 | input 541 | 3 | 52, 160 | 2, 10 | 4, 6 | 15.490 | 67.693 | 129.7 | 11,785 |
 
-The quadratic triangulation of the last polytope was found in this run by: `dlfmr_carrier_sat` 405, `deterministic_height_recipe` 118, `oscar_regular_triangulation` 91.
+The quadratic triangulation of the last polytope was found in this run by: the Boolean search 405, a height function of the form (3.4) 118, one regular triangulation (OSCAR) 91 (docs/DISCOVERY.md, section 2).
 
 Not proved with these caps: `F.6D.0803` (R, projection to dimension 5), `F.6D.2616` (T(3,4), direct certificate).
-In brackets: the certificate in the document of the polytope, which is older than the run
+In brackets: the certificate in the document of the polytope, which is the one described in the paper
 (`certificates/dim6/BEYOND_HPPS.tsv`).
 
-## The terminal searches
+## The searches on the last polytopes
 
 `python3 discovery/rerun_terminals.py --dims 6 --out DIR`: for every projection certificate the recorded
 projections are replayed; then the default starting height of Lemma 3.7, and when its minimum height graph is not
@@ -53,5 +53,5 @@ a quadratic triangulation the height search (Algorithm 3.8) from it.  Every resu
 | file | |
 |---|---|
 | `discover.tsv.gz` | the pipeline, one line per polytope: decision, construction, seconds, and for a projection the coordinates, the number of projections, the last polytope and the states searched |
-| `terminals.jsonl.gz` | the terminal searches, one line per projection certificate: method, cubic excess of the default starting height, moves, seconds |
+| `terminals.jsonl.gz` | the searches on the last polytopes, one line per projection certificate: method, cubic excess of the default starting height, moves, seconds |
 | `summary.json` | the numbers of this page |

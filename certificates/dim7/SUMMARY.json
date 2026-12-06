@@ -26,7 +26,7 @@
   "uncompressed": 36080376
  },
  "source": "the smooth reflexive polytopes of dimension 7 of polyDB (Polytopes.Lattice.SmoothReflexive), which are Paffenholz's lists (https://polymake.org/polytopes/paffenholz/www/fano.html)",
- "made_from": "a run of discovery/discover.jl on the whole dimension by discovery/collect.py; the documents of the 16 polytopes of BEYOND_HPPS.tsv are older than the run and were kept",
+ "made_from": "a run of discovery/discover.jl on the whole dimension by discovery/collect.py; the documents of the 16 polytopes of BEYOND_HPPS.tsv are those described in the paper and were kept",
  "beyond_hpps": [
   "F.7D.004065",
   "F.7D.005078",

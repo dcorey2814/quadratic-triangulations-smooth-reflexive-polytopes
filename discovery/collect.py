@@ -15,8 +15,7 @@ read too.
 A document that certificates/dim<d>/ already holds is never changed (use --no-keep to make everything from the run
 alone): the run only adds the polytopes that have no document yet, so the script can be run again at any time.  In
 dimensions 6 and 7 the documents of the polytopes outside the theorem of Haase-Paffenholz-Piechnik-Santos, whose
-certificates the paper describes, are older than the whole-dimension run and stay; what the run found for them is in
-the table of the run.  The output is written to --out (default certificates/):
+certificates the paper describes, stay; what the run found for them is in the table of the run.  The output is written to --out (default certificates/):
 
     dim<d>/{structural,projection,exceptional}/shard-NNNN.jsonl.gz   sorted by identifier, 10,000 documents per shard
     dim<d>/INDEX.tsv.gz, SUMMARY.json, SHA256SUMS
@@ -353,7 +352,7 @@ def collect(d, run, out, records, keep=True, budget=None, cache=None):
                        "which are Paffenholz's lists (https://polymake.org/polytopes/paffenholz/www/fano.html)" % d)
     old_beyond = sorted(set(kept) & set(BEYOND_HPPS.get(d, ())))
     extra["made_from"] = ("a run of discovery/discover.jl on the whole dimension by discovery/collect.py"
-                          + ("; the documents of %d polytopes of BEYOND_HPPS.tsv are older than the run and were kept"
+                          + ("; the documents of %d polytopes of BEYOND_HPPS.tsv are those described in the paper and were kept"
                              % len(old_beyond) if old_beyond else ""))
     if d in BEYOND_HPPS:
         extra["beyond_hpps"] = sorted(BEYOND_HPPS[d])

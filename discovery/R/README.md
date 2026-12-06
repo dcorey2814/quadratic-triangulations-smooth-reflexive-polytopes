@@ -34,14 +34,14 @@ another program.
   5-dimensional, with 12 facets, 232 lattice points and normalized volume 4,317, subdivided by the hyperplanes
   x4 + x5 = 0 and x2 − x3 + x4 = 0 (rows `[0,0,0,0,1,1]` and `[0,0,1,-1,1,0]`, constant term first, in the
   coordinates of the image). e2, e3 and e4 also give 232 points and two hyperplanes.
-* Default starting height: 3,163 nonempty quadratic fibres, 1,561 of them with ties broken by ε; cubic excess 106.
+* Default starting height: 3,163 nonempty quadratic fibers, 1,561 of them with ties broken by ε; cubic excess 106.
 * Algorithm 3.8 with k = 12 (`--escape`, the default) and the options above. Seed 1: excess 0 after 223 moves (73 lowered the excess, 149 kept it, 1 raised it), 9,013 rays, 0.4 s;
-  no recentering and no SAT search was needed.
+  no recentering and no search on pairs was needed.
 * Seeds 1–40: all reach excess 0, in 96 to 984 moves (median 236), each in at most 2.4 s.
-* `start.json.gz` is the starting height of the recorded runs, and from it (`--anchor discovery/R/start.json.gz`)
-  the numbers above repeat exactly: seeds 1, 2 and 3 take 223, 123 and 337 moves again. `default_start.py` as it
-  is now gives the same minimum height graph, of cubic excess 106, with heights that differ from the recorded
-  ones by a few units; from that start seed 1 takes 265 moves.
+* From `start.json.gz` (`--anchor discovery/R/start.json.gz`) the numbers above repeat exactly: seeds 1, 2 and 3
+  take 223, 123 and 337 moves. `default_start.py` gives the same minimum height graph, of cubic excess 106, with
+  heights that differ from those of `start.json.gz` by a few units (the choice of δ in Lemma 3.7); from that start
+  seed 1 takes 265 moves.
 * The quadratic triangulation of the image: 4,317 unimodular 5-simplices.
 
 ## The certificate

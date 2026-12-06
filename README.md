@@ -6,8 +6,10 @@ Code and certificates for
 
 A **quadratic triangulation** of a lattice polytope is a regular, unimodular, flag triangulation of its lattice
 points. Every smooth reflexive polytope of dimension at most nine has one (Theorem 1.1). For each of the 9,060,505
-polytopes, `certificates/` holds a certificate that is checked in exact arithmetic without repeating any search. In
-dimensions at most 7 all but 18 polytopes are also covered by Haase–Paffenholz–Piechnik–Santos (arXiv:1405.1687);
+polytopes, `certificates/` holds a certificate — structural, projection or direct, as in Section 4.6 — that is
+checked in exact arithmetic without repeating any search. In
+dimensions at most 7 all but 18 polytopes are also covered by Haase–Paffenholz–Piechnik–Santos ([14] in the paper:
+Mem. Amer. Math. Soc. 270 (2021), no. 1321; arXiv:1405.1687);
 the 18 are listed in `certificates/dim6/BEYOND_HPPS.tsv` and `certificates/dim7/BEYOND_HPPS.tsv`.
 
 ## Layout
@@ -60,7 +62,7 @@ python3 certificates/verify.py --dims 9 --summary
 
 The verdicts are written to `verification/` (one line per certificate, 2 GB for all dimensions; not in git).
 `--dims 8 9 --sample 25` checks 25 random certificates of every shard file of these two dimensions, 22,501 in all,
-in about 40 core-minutes.
+in about 40 core-minutes. All 9,060,505 certificates have been checked with the full command, with no failures (`docs/VERIFY.md`, Results).
 What is checked, and the trust base: `docs/VERIFY.md`. The format of the certificates: `certificates/README.md`.
 
 ## Rerun the discovery
@@ -127,16 +129,16 @@ search once Julia has started; a hard case can take hours, `docs/DISCOVERY.md` �
 
 | paper | code |
 |---|---|
-| Section 2.1, constructions | `src/structural/`; replayed by `src/certificate_verifier/structural.py` |
+| Section 2.1, constructions (structural certificates) | `src/structural/`; replayed by `src/certificate_verifier/structural.py` |
 | Section 2.2, Theorem 2.1, Proposition 2.2, pushed-forward hyperplanes | `src/projection/`; replayed by `src/certificate_verifier/projection.py` |
-| Proposition 3.6 | `src/certificate_verifier/criterion.py`; also `src/projection/Direct.jl`, `src/height_search/check.py` |
+| Proposition 3.6 (direct certificates, and the last polytope of projection certificates) | `src/certificate_verifier/criterion.py`; also `src/projection/Direct.jl`, `src/height_search/check.py` |
 | (3.4), Lemma 3.7 | `src/height_search/default_start.py` |
 | Algorithm 3.8 and recentering | `src/height_search/height_search.py` (engine `qtncore.c`) |
-| Algorithm 3.9, Lemma 3.10, dependences (3.5), Algorithm 3.11 | `src/search_on_pairs/search_on_pairs/{nearby,blocks,gate,pairs}.py` (docs/SEARCH_ON_PAIRS.md) |
-| Table 1, Section 4.2: R | `discovery/R/` |
-| Section 4.2: T(3,4) | `transportation/berggren.py`, `transportation/t34/` (docs/T34.md) |
+| Section 3.5, Algorithm 3.9, Lemma 3.10, dependences (3.5), Algorithm 3.11 | `src/search_on_pairs/search_on_pairs/{repair,nearby,blocks,gate,blocksat,pairs}.py` (docs/SEARCH_ON_PAIRS.md) |
+| Table 1, Sections 4.1–4.2: R | `discovery/R/` |
+| Sections 4.1–4.2: T(3,4) | `transportation/berggren.py`, `transportation/t34/` (docs/T34.md) |
 | Section 4.4: T(3,5) | `transportation/berggren.py`, `transportation/t35/` (docs/T35.md) |
-| Table 2 | `discovery/discover.jl`, `discovery/rerun_terminals.py` (docs/DISCOVERY.md) |
+| Sections 4.3 and 4.5, Table 2 | `discovery/discover.jl`, `discovery/rerun_terminals.py` (docs/DISCOVERY.md) |
 
 ## Data
 

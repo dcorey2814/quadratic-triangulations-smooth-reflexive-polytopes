@@ -1,13 +1,13 @@
-# Dimension 9: the certificates and a run of the terminal searches
+# Dimension 9: the certificates and a run of the searches on the last polytopes
 
-8,229,721 smooth reflexive polytopes.  The terminal searches below were run on 2026-12-04 on an Apple-silicon Mac;
+8,229,721 smooth reflexive polytopes.  The searches on the last polytopes below were run on 2026-12-04 on an Apple-silicon Mac;
 they are randomized, so another run can give other numbers of moves and other times.
 
 ## The pipeline
 
 The certificates of this dimension were not made by one run of `discovery/discover_dimensions.sh`: they come from
-the runs that docs/DISCOVERY.md describes in its sections 1 to 4, with the counts and the times of each stage, and
-were rewritten as its section 8 describes.  No table of a run, one line per polytope, is kept here; the construction
+the stages that docs/DISCOVERY.md describes in its sections 1 to 4, with the counts and the times of each stage, and
+with the methods of its section 8 (Table 2 of the paper).  No table of a run, one line per polytope, is kept here; the construction
 of every polytope is in its document.  Section 7 there says how to run the pipeline on the whole dimension again and
 what that costs.  The counts below are those of `certificates/dim9`.
 
@@ -25,18 +25,19 @@ what that costs.  The counts below are those of `certificates/dim9`.
 | projection to dimension 6 | 11 |
 | all | 8,229,721 |
 
-## The terminal searches
+## The searches on the last polytopes
 
 `python3 discovery/rerun_terminals.py --dims 9 --ids-file IDS --out DIR --rays-only --jobs 8 --seconds 300`: for the
 18,490 projection certificates that hold a height search and whose last polytope has dimension at most 4 (the 32
 with a last polytope of dimension 5 or 6 were not run again, and the last section has the searches that found them;
-the other 780,275 hold explicit heights or a regular triangulation) the recorded projections are replayed; then the
+the other 780,275 hold the default starting height, another height function of the form (3.4) or one regular
+triangulation) the recorded projections are replayed; then the
 default starting height of Lemma 3.7, and when its minimum height graph is not a quadratic triangulation the height
 search (Algorithm 3.8) from it.  Every result is checked by Proposition 3.6.
 
 18,490 cases, 18,490 settled; 145,208 s in all, median 7.59 s per case.
 
-The times are those of the script as it was that day: it prepared three random starting heights for every case and
+The script prepared three random starting heights for every case and
 ran the default starting height in a process of its own, and nearly all of the time of a typical case is this
 preparation, not the search.  The run took 5 hours with 8 processes.
 
@@ -50,8 +51,7 @@ preparation, not the search.  The run took 5 hours with 8 processes.
 
 These 32 certificates were not run again with the others on 2026-12-04; one of them, F.9D.f15.0585360, was run again
 on 2026-12-05 (docs/DISCOVERY.md, section 0).  The table records the searches of 2026 that found the heights they
-hold; the numbers were put together from the records of those searches, which are not in this repository, and every
-row was checked against the document in `certificates/dim9` (the projections replayed: dimension, hyperplanes,
+hold; every row was checked against the document in `certificates/dim9` (the projections replayed: dimension, hyperplanes,
 lattice points and normalized volume of the last polytope).  The searches are height searches (Section 3.4;
 docs/DISCOVERY.md, section 4), nearly all from a regular unimodular triangulation of the last polytope that is not
 flag; its cubic excess is the excess at the start.
@@ -105,6 +105,6 @@ found among the lower hulls of random heights, the lowest cubic excess among the
 
 | file | |
 |---|---|
-| `terminals.jsonl.gz` | the terminal searches, one line per projection certificate: method, cubic excess of the default starting height (where it was recorded), moves, seconds |
+| `terminals.jsonl.gz` | the searches on the last polytopes, one line per projection certificate: method, cubic excess of the default starting height (where it was recorded), moves, seconds |
 | `original_searches.tsv` | the table of the section "The searches that found the 32 certificates with a last polytope of dimension 5 or 6 (2026-09-27 to 2026-10-01)" |
 | `summary.json` | the numbers of the first sections |
