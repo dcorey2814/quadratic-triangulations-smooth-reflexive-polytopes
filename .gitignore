@@ -15,8 +15,12 @@ results/
 # built on each machine (cc ... -o src/height_search/libqtn.so src/height_search/qtncore.c)
 *.so
 *.dylib
+
+# Julia: Manifest-v1.12.toml is in git (the package versions of the recorded runs, read by Julia 1.12);
+# the manifest that another Julia version writes is not
 /Manifest.toml
 /Manifest-v*.toml
+!/Manifest-v1.12.toml
 
 # the Python environment of transportation/t35/setup_python.sh
 .venv-t35/

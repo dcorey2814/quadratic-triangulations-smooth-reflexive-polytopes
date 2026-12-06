@@ -44,7 +44,8 @@ end
   QT.write_direct_certificate(path, certificate)
   reread = QT.read_direct_certificate(path)
   @test reread.points == points && reread.edges == certificate.edges
-  @test verify(path).passed
+  # qualified: Oscar exports a `verify` of its own since version 1.9
+  @test QuadraticTriangulations.verify(path).passed
   @test certificate_kind(path) == :direct
   # tampering: a simplex that is not a maximal clique
   bad = QT.DirectCertificate("square", square_facets, points, [0, 1, 1, 3], certificate.edges,

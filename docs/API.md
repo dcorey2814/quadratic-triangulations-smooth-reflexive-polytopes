@@ -16,9 +16,11 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia --project=. -e 'using Pkg; Pkg.test()'
 ```
 
-Julia ≥ 1.11 (tested 1.12.6), Oscar 1.8 (1.7 resolves too), Polymake.jl 0.13.  PicoSAT is bundled;
-CryptoMiniSat is optional (`QTRI_SAT_SOLVER=cryptominisat`).  Set `JULIA_NUM_THREADS` for the direct
-criterion.
+Julia ≥ 1.11 (tested 1.12.6), Oscar 1.7 to 1.9, Polymake.jl 0.13.  `Manifest-v1.12.toml` holds the versions of
+all packages in the environment of the recorded runs (Oscar 1.8.2, Polymake.jl 0.13.13): Julia 1.12 reads it, so
+the first line installs exactly these; another Julia version resolves anew within the bounds of `Project.toml`.
+The tests also pass with Oscar 1.9.0.  PicoSAT is bundled; CryptoMiniSat is optional
+(`QTRI_SAT_SOLVER=cryptominisat`).  Set `JULIA_NUM_THREADS` for the direct criterion.
 
 ## Verify a certificate
 
@@ -26,7 +28,9 @@ criterion.
 using QuadraticTriangulations
 const QT = QuadraticTriangulations.HPPS
 
-report = verify("certificate.hpps.json.gz")     # a certificate file written by discover (any kind)
+# a certificate file written by discover (any kind); the name is qualified because Oscar, from version 1.9 on,
+# exports a `verify` of its own, and the two clash in a session that has `using Oscar` as well
+report = QuadraticTriangulations.verify("certificate.hpps.json.gz")
 report.passed, report.kind, report.message, report.detail
 
 # a direct certificate from points, heights and (optionally) edges or simplices

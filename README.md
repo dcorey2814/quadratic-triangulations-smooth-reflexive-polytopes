@@ -61,10 +61,12 @@ certificates: 6,765 cases, minutes on a laptop. The fourth computes the 87 direc
 along e5 (a few minutes; `discovery/R/README.md`).
 
 The whole pipeline, including the search for projections, is the Julia package (Julia ≥ 1.11 with OSCAR, and a
-connection to polyDB). Its first line below installs OSCAR and the other packages, once, in the newest versions
-that `Project.toml` allows; the runs recorded here were made with Julia 1.12.6, OSCAR 1.8.2 and Polymake.jl 0.13.13.
-On whole dimensions, here dimensions 1–7 with 6 processes (about 54 core-hours, and 420 MB in `runs/`, which is
-not in git):
+connection to polyDB). The runs recorded here were made with Julia 1.12.6, OSCAR 1.8.2 and Polymake.jl 0.13.13.
+`Manifest-v1.12.toml` lists every package of that environment with its version, and with Julia 1.12 the first line
+below installs exactly these, once (with juliaup: `juliaup add 1.12`, then `juliaup override set 1.12` in this folder).
+Another Julia version does not read that file and installs the newest versions that `Project.toml` allows (OSCAR
+1.7 to 1.9). On whole dimensions, here dimensions 1–7 with 6 processes (about 54 core-hours, and 420 MB in
+`runs/`, which is not in git):
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
@@ -73,7 +75,8 @@ python3 discovery/collect.py --run runs/discover --dims 1 2 3 4 5 6 7 --out runs
 python3 certificates/verify.py --root runs/certificates --out runs/verification --dims 1 2 3 4 5 6 7
 ```
 
-One polytope: `julia --project=. discovery/discover.jl --polydb F.7D.010348 --output runs/out`. Dimensions 8 and 9
+One polytope: `julia --project=. discovery/discover.jl --polydb F.7D.000057 --output runs/out` (a few seconds of
+search once Julia has started; a hard case can take hours, `docs/DISCOVERY.md` §6). Dimensions 8 and 9
 (about 330 and 60,000 core-hours), the records of runs (`discovery/runs/dim1` … `dim9`) and everything else:
 `docs/DISCOVERY.md`. T(3,4) and T(3,5): `transportation/README.md`. The tests of the Julia package:
 `julia --project=. -e 'using Pkg; Pkg.test()'` (`test/README.md`).

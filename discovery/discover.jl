@@ -3,7 +3,7 @@
 #
 # One polytope
 #   julia --project=. discovery/discover.jl --facets F.9D.f17.0160368.json --output out/
-#   julia --project=. discovery/discover.jl --polydb F.7D.010348 --output out/
+#   julia --project=. discovery/discover.jl --polydb F.7D.000057 --output out/
 #   julia --project=. discovery/discover.jl --polydb ID --reproduce --data DIR --output out/
 #       (replays the normalization and chain of the row of ID in DIR/dimN/ledger.tsv.gz, a ledger written by
 #        --ledger; for the certificates of this repository use discovery/rerun_terminals.py instead)
@@ -65,7 +65,7 @@ function record_result!(identifier, outcome)
   if outcome.status == :proved
     path = certificate_path(identifier)
     write_certificate(path, outcome.certificate)
-    check = verify(path)
+    check = QuadraticTriangulations.verify(path)     # qualified: Oscar exports a `verify` of its own since 1.9
     check.passed || error("the written certificate does not replay: $(check.message)")
     println("PROVED  $identifier  $(outcome.kind)  -> $path")
     if get(options, "ledger", false)
